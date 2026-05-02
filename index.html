@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Veriton — MLBB Ultimate Checker</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #020408;
+    --bg2: #060d15;
+    --bg3: #0a1420;
+    --orange: #f97316;
+    --orange2: #fb923c;
+    --orange-dim: rgba(249,115,22,0.12);
+    --orange-glow: rgba(249,115,22,0.35);
+    --cyan: #06b6d4;
+    --cyan-dim: rgba(6,182,212,0.1);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.1);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.1);
+    --yellow: #eab308;
+    --purple: #a855f7;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --text3: #475569;
+    --border: rgba(249,115,22,0.2);
+    --border2: rgba(249,115,22,0.08);
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-display: 'Orbitron', monospace;
+    --font-body: 'Rajdhani', sans-serif;
+  }
+
+  /* THEME VARIABLES */
+  body.theme-blue { --orange:#3b82f6; --orange2:#60a5fa; --orange-dim:rgba(59,130,246,0.12); --orange-glow:rgba(59,130,246,0.35); --border:rgba(59,130,246,0.2); --border2:rgba(59,130,246,0.08); }
+  body.theme-green { --orange:#22c55e; --orange2:#4ade80; --orange-dim:rgba(34,197,94,0.12); --orange-glow:rgba(34,197,94,0.35); --border:rgba(34,197,94,0.2); --border2:rgba(34,197,94,0.08); }
+  body.theme-purple { --orange:#a855f7; --orange2:#c084fc; --orange-dim:rgba(168,85,247,0.12); --orange-glow:rgba(168,85,247,0.35); --border:rgba(168,85,247,0.2); --border2:rgba(168,85,247,0.08); }
+  body.theme-red { --orange:#ef4444; --orange2:#f87171; --orange-dim:rgba(239,68,68,0.12); --orange-glow:rgba(239,68,68,0.35); --border:rgba(239,68,68,0.2); --border2:rgba(239,68,68,0.08); }
+  body.theme-cyan { --orange:#06b6d4; --orange2:#22d3ee; --orange-dim:rgba(6,182,212,0.12); --orange-glow:rgba(6,182,212,0.35); --border:rgba(6,182,212,0.2); --border2:rgba(6,182,212,0.08); }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 15px; min-height: 100vh; overflow-x: hidden; }
+  body::before { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px); pointer-events:none; z-index:9999; }
+  body::after { content:''; position:fixed; inset:0; background-image:linear-gradient(rgba(249,115,22,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+
+  /* ===== WELCOME SCREEN ===== */
+  #welcomeScreen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 20000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #welcomeScreen::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px); pointer-events:none; z-index:1; }
+  #welcomeScreen::after { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(249,115,22,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; z-index:0; }
+  .welcome-particles { position:absolute; inset:0; z-index:1; overflow:hidden; }
+  .particle { position:absolute; width:2px; height:2px; background:var(--orange); border-radius:50%; animation:floatUp linear infinite; opacity:0; }
+  @keyframes floatUp { 0%{transform:translateY(100vh) translateX(0);opacity:0} 10%{opacity:0.6} 90%{opacity:0.2} 100%{transform:translateY(-20px) translateX(var(--drift));opacity:0} }
+  .welcome-content { position:relative; z-index:2; text-align:center; animation:welcomeIn 0.8s ease forwards; }
+  @keyframes welcomeIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  .welcome-mlbb-logo {
+    width:90px; height:90px; margin:0 auto 24px; position:relative;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    display:flex; align-items:center; justify-content:center;
+    animation: logoFloat 3s ease-in-out infinite;
+    overflow:visible;
+  }
+  @keyframes logoFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-8px) scale(1.02)} }
+  .welcome-mlbb-logo::before {
+    content:'';
+    font-family:var(--font-display); font-size:60px; font-weight:900; color:#fff;
+    text-shadow:0 0 20px rgba(255,255,255,0.5), 2px 2px 0 rgba(0,0,0,0.3);
+    position:relative; z-index:2;
+    animation: glitchChar 4s infinite steps(1);
+  }
+  @keyframes glitchChar { 0%,94%{text-shadow:0 0 20px rgba(255,255,255,0.5)} 95%{text-shadow:-4px 0 var(--cyan),4px 0 var(--red)} 97%{text-shadow:0 0 20px rgba(255,255,255,0.5)} 98%{text-shadow:4px 0 var(--cyan),-4px 0 var(--red)} 100%{text-shadow:0 0 20px rgba(255,255,255,0.5)} }
+  .welcome-mlbb-logo::after { content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.15) 50%,transparent 60%); animation:shimmer 2.5s infinite; }
+  .welcome-logo-ring {
+    position:absolute; width:140px; height:140px; border-radius:50%;
+    border:2px solid transparent;
+    background:conic-gradient(from 0deg,var(--orange),transparent,var(--orange)) border-box;
+    -webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);
+    -webkit-mask-composite:destination-out; mask-composite:exclude;
+    animation:rotateSlow 4s linear infinite;
+  }
+  @keyframes rotateSlow { to{transform:rotate(360deg)} }
+  .welcome-title { font-family:var(--font-display); font-size:32px; font-weight:900; color:var(--orange); letter-spacing:6px; text-shadow:0 0 30px var(--orange-glow); margin-bottom:8px; }
+  .welcome-subtitle { font-family:var(--font-mono); font-size:14px; color:var(--text2); letter-spacing:3px; margin-bottom:6px; }
+  .welcome-creator { font-family:var(--font-mono); font-size:11px; color:var(--text3); letter-spacing:2px; margin-bottom:32px; }
+  .welcome-creator span { color:var(--orange); }
+  .welcome-tagline { font-family:var(--font-body); font-size:16px; color:var(--text2); max-width:340px; margin:0 auto 36px; line-height:1.6; }
+  .welcome-enter-btn {
+    padding:16px 48px; border-radius:12px;
+    background:linear-gradient(135deg,var(--orange),#dc2626);
+    color:#fff; font-family:var(--font-display); font-size:14px; font-weight:700;
+    letter-spacing:3px; border:none; cursor:pointer;
+    box-shadow:0 0 40px var(--orange-glow);
+    transition:all 0.3s; position:relative; overflow:hidden;
+    animation:pulseBtn 2s ease-in-out infinite;
+  }
+  @keyframes pulseBtn { 0%,100%{box-shadow:0 0 40px var(--orange-glow)} 50%{box-shadow:0 0 60px var(--orange-glow),0 0 80px rgba(249,115,22,0.2)} }
+  .welcome-enter-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); transform:translateX(-100%); transition:0.5s; }
+  .welcome-enter-btn:hover::before { transform:translateX(100%); }
+  .welcome-enter-btn:hover { transform:translateY(-2px) scale(1.02); }
+  .welcome-version-badge { margin-top:20px; font-family:var(--font-mono); font-size:10px; color:var(--text3); letter-spacing:2px; }
+  .welcome-scan-line { position:absolute; width:100%; height:2px; background:linear-gradient(90deg,transparent,var(--orange),transparent); top:0; animation:scanDown 4s linear infinite; opacity:0.4; z-index:3; }
+  @keyframes scanDown { 0%{top:0} 100%{top:100%} }
+
+  /* ===== BAN SCREEN ===== */
+  #banScreen {
+    position:fixed; inset:0; background:var(--bg); z-index:15000;
+    display:none; align-items:center; justify-content:center;
+    flex-direction:column; padding:24px;
+  }
+  #banScreen::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.1) 2px,rgba(0,0,0,0.1) 4px); pointer-events:none; }
+  #banScreen::after { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(239,68,68,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(239,68,68,0.04) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; }
+  .ban-box {
+    position:relative; z-index:1; width:100%; max-width:460px;
+    background:var(--bg2); border:1px solid rgba(239,68,68,0.4);
+    border-radius:16px; padding:36px 32px; text-align:center;
+    box-shadow:0 0 60px rgba(239,68,68,0.15), 0 0 120px rgba(239,68,68,0.06);
+    animation:banIn 0.6s cubic-bezier(.17,.67,.35,1.2) forwards;
+  }
+  @keyframes banIn { from{opacity:0;transform:scale(0.85) translateY(30px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .ban-icon {
+    width:80px; height:80px; margin:0 auto 20px;
+    background:radial-gradient(circle,rgba(239,68,68,0.2),transparent 70%);
+    border:2px solid rgba(239,68,68,0.5); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px; animation:banPulse 2s ease-in-out infinite;
+  }
+  @keyframes banPulse { 0%,100%{box-shadow:0 0 20px rgba(239,68,68,0.3)} 50%{box-shadow:0 0 40px rgba(239,68,68,0.6)} }
+  .ban-title { font-family:var(--font-display); font-size:22px; font-weight:900; color:#ef4444; letter-spacing:4px; text-shadow:0 0 20px rgba(239,68,68,0.6); margin-bottom:6px; }
+  .ban-subtitle { font-family:var(--font-mono); font-size:11px; color:var(--text3); letter-spacing:2px; margin-bottom:28px; }
+  .ban-divider { width:100%; height:1px; background:linear-gradient(90deg,transparent,rgba(239,68,68,0.4),transparent); margin:20px 0; }
+  .ban-field { background:var(--bg3); border:1px solid rgba(239,68,68,0.2); border-radius:10px; padding:14px 18px; margin-bottom:12px; text-align:left; }
+  .ban-field-label { font-family:var(--font-mono); font-size:10px; color:rgba(239,68,68,0.7); letter-spacing:2px; margin-bottom:5px; }
+  .ban-field-value { font-family:var(--font-body); font-size:15px; font-weight:600; color:var(--text); }
+  .ban-uid { font-family:var(--font-mono); font-size:12px; color:var(--text3); margin-top:20px; }
+  .ban-scan { width:100%; height:2px; background:linear-gradient(90deg,transparent,rgba(239,68,68,0.7),transparent); animation:scanAcross 2.5s linear infinite; margin:16px 0; }
+  @keyframes scanAcross { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+  /* ===== LOGIN SCREEN ===== */
+  #loginScreen { position:fixed; inset:0; background:var(--bg); z-index:10000; display:none; align-items:center; justify-content:center; flex-direction:column; }
+  #loginScreen::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px); pointer-events:none; }
+  #loginScreen::after { content:''; position:absolute; inset:0; background-image:linear-gradient(rgba(249,115,22,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(249,115,22,0.03) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; }
+  .login-box { position:relative; z-index:1; width:100%; max-width:440px; padding:0 20px; animation:fadeIn 0.5s ease; }
+
+  /* login logo area */
+  .login-logo-area { text-align:center; margin-bottom:28px; }
+  .login-mlbb-icon {
+    width:80px; height:80px; margin:0 auto 14px;
+    background: radial-gradient(circle at 40% 35%,#ff9500,#cc3300 60%,#660000);
+    border-radius:20px;
+    box-shadow:0 0 50px rgba(249,115,22,0.5);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:38px; font-weight:900; color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,0.3);
+    position:relative; overflow:hidden;
+  }
+  .login-mlbb-icon::after { content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.15) 50%,transparent 60%); animation:shimmer 3s infinite; }
+  .login-title { font-family:var(--font-display); font-size:22px; font-weight:700; color:var(--orange); letter-spacing:4px; text-shadow:0 0 20px var(--orange-glow); margin-bottom:3px; }
+  .login-sub-title { font-size:11px; color:var(--text3); font-family:var(--font-mono); letter-spacing:1.5px; }
+
+  .login-progress { display:flex; gap:8px; justify-content:center; margin-bottom:20px; align-items:center; }
+  .login-prog-dot { width:28px; height:4px; border-radius:2px; background:var(--bg3); border:1px solid var(--border2); transition:all 0.3s; }
+  .login-prog-dot.active { background:var(--orange); box-shadow:0 0 10px var(--orange-glow); width:40px; }
+  .login-prog-dot.done { background:var(--green); border-color:rgba(34,197,94,0.3); }
+
+  .login-card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; overflow:hidden; position:relative; }
+  .login-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--orange),transparent); }
+  .login-card-inner { padding:28px; }
+  .login-step-label { font-size:10px; color:var(--orange); letter-spacing:2px; font-family:var(--font-mono); margin-bottom:6px; }
+  .login-step-title { font-size:17px; font-weight:700; color:var(--text); margin-bottom:4px; font-family:var(--font-body); }
+  .login-step-desc { font-size:13px; color:var(--text2); margin-bottom:20px; line-height:1.5; }
+  .login-input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px 16px; color:var(--text); font-family:var(--font-mono); font-size:18px; outline:none; transition:all 0.2s; text-align:center; letter-spacing:2px; margin-bottom:14px; }
+  .login-input::placeholder { color:var(--text3); font-size:14px; letter-spacing:1px; }
+  .login-input:focus { border-color:var(--orange); box-shadow:0 0 0 2px var(--orange-dim),0 0 30px rgba(249,115,22,0.1); }
+  .login-btn { width:100%; padding:14px; border-radius:10px; background:var(--orange); color:#000; font-family:var(--font-display); font-size:13px; font-weight:700; letter-spacing:2px; border:none; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
+  .login-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); transform:translateX(-100%); transition:transform 0.5s; }
+  .login-btn:hover::before { transform:translateX(100%); }
+  .login-btn:hover { box-shadow:0 0 30px var(--orange-glow); }
+  .login-btn:disabled { opacity:0.5; cursor:not-allowed; }
+  .login-btn.secondary { background:transparent; color:var(--text2); border:1px solid var(--border); margin-top:8px; font-size:12px; }
+  .login-btn.secondary:hover { border-color:var(--orange); color:var(--orange); box-shadow:none; }
+  .login-err { background:var(--red-dim); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:10px 14px; font-size:12px; color:var(--red); font-family:var(--font-mono); margin-bottom:12px; display:none; }
+  .login-ok { background:var(--green-dim); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:10px 14px; font-size:12px; color:var(--green); font-family:var(--font-mono); margin-bottom:12px; display:none; align-items:center; gap:8px; }
+  .otp-inputs { display:flex; gap:10px; justify-content:center; margin-bottom:14px; }
+  .otp-digit { width:52px; height:56px; background:var(--bg3); border:1px solid var(--border); border-radius:10px; color:var(--text); font-family:var(--font-display); font-size:22px; font-weight:700; text-align:center; outline:none; transition:all 0.2s; }
+  .otp-digit:focus { border-color:var(--orange); box-shadow:0 0 0 2px var(--orange-dim); }
+  .resend-row { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:12px; font-size:12px; font-family:var(--font-mono); }
+  .resend-link { color:var(--orange); cursor:pointer; display:none; }
+  .resend-timer { color:var(--text3); }
+
+  /* ===== LAYOUT ===== */
+  .layout { display:flex; min-height:100vh; position:relative; z-index:1; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar { width:240px; min-height:100vh; background:var(--bg2); border-right:1px solid var(--border); display:flex; flex-direction:column; padding:0; position:fixed; top:0; left:0; bottom:0; z-index:100; transition:width 0.3s; }
+  .sidebar-logo { padding:20px 16px 16px; border-bottom:1px solid var(--border2); display:flex; align-items:center; gap:12px; }
+  .logo-icon { width:40px; height:40px; background:linear-gradient(135deg,#f97316,#dc2626); border-radius:10px; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:900; font-size:16px; color:#fff; flex-shrink:0; box-shadow:0 0 20px rgba(249,115,22,0.4); position:relative; overflow:hidden; }
+  .logo-icon::after { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.15) 50%,transparent 60%); animation:shimmer 3s infinite; }
+  @keyframes shimmer { 0%,100%{transform:translateX(-100%) translateY(-100%)} 50%{transform:translateX(50%) translateY(50%)} }
+  .logo-text { line-height:1.2; }
+  .logo-title { font-family:var(--font-display); font-size:12px; font-weight:700; color:var(--orange); letter-spacing:2px; text-shadow:0 0 10px var(--orange-glow); }
+  .logo-sub { font-size:9px; color:var(--text3); letter-spacing:1px; font-family:var(--font-mono); }
+  .sidebar-nav { flex:1; padding:14px 10px; overflow-y:auto; }
+  .nav-section-label { font-size:9px; color:var(--text3); letter-spacing:2px; padding:0 8px; margin-bottom:6px; margin-top:10px; font-family:var(--font-mono); }
+  .nav-section-label:first-child { margin-top:0; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; cursor:pointer; transition:all 0.2s; color:var(--text2); font-size:13px; font-weight:600; letter-spacing:0.5px; border:1px solid transparent; margin-bottom:3px; position:relative; overflow:hidden; }
+  .nav-item::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--orange); transform:scaleY(0); transition:transform 0.2s; border-radius:0 2px 2px 0; }
+  .nav-item:hover { background:var(--orange-dim); color:var(--orange); border-color:var(--border); }
+  .nav-item:hover::before { transform:scaleY(1); }
+  .nav-item.active { background:var(--orange-dim); color:var(--orange); border-color:var(--border); }
+  .nav-item.active::before { transform:scaleY(1); }
+  .nav-icon { font-size:15px; flex-shrink:0; }
+  .sidebar-footer { padding:14px 16px; border-top:1px solid var(--border2); font-size:10px; color:var(--text3); font-family:var(--font-mono); text-align:center; }
+
+  /* ===== MAIN ===== */
+  .main { margin-left:240px; flex:1; display:flex; flex-direction:column; }
+  .topbar { background:var(--bg2); border-bottom:1px solid var(--border); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50; gap:8px; overflow:hidden; }
+  .page-title { font-family:var(--font-display); font-size:15px; font-weight:700; color:var(--text); letter-spacing:2px; }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .status-badge { display:flex; align-items:center; gap:6px; font-size:10px; color:var(--green); font-family:var(--font-mono); background:var(--green-dim); padding:4px 10px; border-radius:99px; border:1px solid rgba(34,197,94,0.2); }
+  .status-dot { width:6px; height:6px; border-radius:50%; background:var(--green); box-shadow:0 0 6px var(--green); animation:pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .credits-topbar { display:none; align-items:center; gap:6px; font-family:var(--font-mono); font-size:12px; color:var(--orange); background:var(--orange-dim); padding:4px 12px; border-radius:99px; border:1px solid var(--border); }
+  .user-profile-bar { display:none; align-items:center; gap:8px; padding:6px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:border-color 0.2s; }
+  .user-profile-bar:hover { border-color:var(--orange); }
+  .user-avatar { width:26px; height:26px; border-radius:7px; background:var(--orange-dim); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:var(--orange); font-weight:700; flex-shrink:0; overflow:hidden; }
+  .user-uid { font-family:var(--font-mono); font-size:11px; color:var(--text2); max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .content { padding:24px; flex:1; }
+
+  /* ===== PAGES ===== */
+  .page { display:none; }
+  .page.active { display:block; animation:fadeIn 0.3s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== CARDS ===== */
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; overflow:hidden; position:relative; }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--orange),transparent); opacity:0.5; }
+  .card-header { padding:14px 18px; border-bottom:1px solid var(--border2); display:flex; align-items:center; justify-content:space-between; }
+  .card-title { font-family:var(--font-display); font-size:10px; letter-spacing:2px; color:var(--orange); font-weight:700; }
+  .card-body { padding:18px; }
+
+  /* ===== TOOL TABS ===== */
+  .sub-tabs { display:flex; gap:4px; margin-bottom:16px; flex-wrap:wrap; }
+  .sub-tab { padding:7px 14px; border-radius:6px; font-size:12px; font-weight:600; letter-spacing:0.5px; cursor:pointer; background:transparent; border:1px solid var(--border); color:var(--text2); display:flex; align-items:center; gap:6px; transition:all 0.2s; font-family:var(--font-body); }
+  .sub-tab.active { background:#111827; color:var(--text); border-color:rgba(249,115,22,0.4); }
+  .sub-tab:hover:not(.active) { border-color:var(--orange); color:var(--orange); }
+
+  .cost-badge { font-size:11px; font-family:var(--font-mono); color:var(--orange2); background:var(--orange-dim); border:1px solid rgba(249,115,22,0.25); padding:4px 12px; border-radius:99px; display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; }
+
+  /* ===== FORM ===== */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  .form-group label { display:block; font-size:10px; color:var(--text3); letter-spacing:1.5px; font-family:var(--font-mono); margin-bottom:6px; }
+  .form-input { width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:11px 14px; color:var(--text); font-family:var(--font-mono); font-size:15px; outline:none; transition:all 0.2s; }
+  .form-input::placeholder { color:var(--text3); }
+  .form-input:focus { border-color:var(--orange); box-shadow:0 0 0 2px var(--orange-dim),0 0 20px rgba(249,115,22,0.1); }
+
+  .action-btn { width:100%; padding:13px; border-radius:8px; background:#fff; color:#000; font-family:var(--font-display); font-size:13px; font-weight:700; letter-spacing:2px; border:none; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
+  .action-btn::before { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent); transform:translateX(-100%); transition:transform 0.5s; }
+  .action-btn:hover::before { transform:translateX(100%); }
+  .action-btn:hover { transform:translateY(-1px); box-shadow:0 8px 32px rgba(255,255,255,0.2); }
+  .action-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+  .action-btn.loading { background:var(--bg3); color:var(--orange); border:1px solid var(--border); }
+
+  /* ===== RESULT ===== */
+  .result-panel { margin-top:20px; }
+  .result-section-title { font-size:10px; color:var(--orange); letter-spacing:2px; font-family:var(--font-mono); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .result-section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+  .info-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+  .info-item { background:var(--bg3); border:1px solid var(--border2); border-radius:8px; padding:11px 14px; transition:border-color 0.2s; }
+  .info-item:hover { border-color:var(--border); }
+  .info-key { font-size:10px; color:var(--text3); font-family:var(--font-mono); letter-spacing:1px; margin-bottom:4px; }
+  .info-val { font-size:15px; color:var(--text); font-weight:600; word-break:break-all; }
+  .info-val.highlight { color:var(--orange); font-family:var(--font-mono); }
+  .platform-row { display:flex; align-items:center; justify-content:space-between; padding:9px 14px; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; margin-bottom:8px; }
+  .platform-name { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  .platform-val { font-family:var(--font-mono); font-size:13px; color:var(--cyan); }
+  .platform-no { color:var(--text3); font-size:12px; font-style:italic; }
+  .device-card { display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; margin-bottom:8px; }
+  .device-icon { font-size:20px; }
+  .device-info { flex:1; }
+  .device-name { font-size:14px; font-weight:600; }
+  .device-stats { font-size:12px; color:var(--text2); font-family:var(--font-mono); }
+  .hero-row { display:flex; align-items:center; gap:12px; padding:9px 14px; background:var(--bg3); border-left:3px solid var(--orange); border-radius:0 8px 8px 0; margin-bottom:8px; }
+  .hero-rank { font-family:var(--font-mono); font-size:12px; color:var(--orange); min-width:24px; }
+  .hero-name { flex:1; font-weight:600; font-size:14px; }
+  .hero-stats { font-family:var(--font-mono); font-size:12px; color:var(--text2); }
+  .kda-display { display:flex; gap:16px; justify-content:center; padding:16px; background:var(--bg3); border-radius:10px; border:1px solid var(--border); margin-bottom:12px; text-align:center; }
+  .kda-item { flex:1; }
+  .kda-label { font-size:10px; color:var(--text3); font-family:var(--font-mono); letter-spacing:1px; }
+  .kda-val { font-size:22px; font-family:var(--font-display); font-weight:700; margin-top:2px; }
+  .kda-kills { color:var(--red); }
+  .kda-deaths { color:var(--text2); }
+  .kda-assists { color:var(--cyan); }
+  .skin-badge { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:99px; font-size:12px; font-weight:600; margin:3px; font-family:var(--font-mono); }
+  .skin-supreme { background:rgba(168,85,247,0.15); color:#a855f7; border:1px solid rgba(168,85,247,0.3); }
+  .skin-grand { background:rgba(249,115,22,0.15); color:var(--orange); border:1px solid var(--border); }
+  .skin-exquisite { background:rgba(6,182,212,0.15); color:var(--cyan); border:1px solid rgba(6,182,212,0.3); }
+  .skin-deluxe { background:rgba(34,197,94,0.15); color:var(--green); border:1px solid rgba(34,197,94,0.3); }
+  .skin-exceptional { background:rgba(234,179,8,0.15); color:var(--yellow); border:1px solid rgba(234,179,8,0.3); }
+  .skin-common { background:rgba(100,116,139,0.15); color:#94a3b8; border:1px solid rgba(100,116,139,0.2); }
+  .tier-badge { display:inline-flex; align-items:center; gap:4px; padding:4px 10px; border-radius:99px; font-size:12px; font-family:var(--font-mono); font-weight:600; background:var(--orange-dim); color:var(--orange); border:1px solid var(--border); }
+
+  /* ===== LOADING / EMPTY ===== */
+  .loading-overlay { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:48px 20px; gap:16px; }
+  .loader { width:48px; height:48px; border:2px solid var(--border); border-top-color:var(--orange); border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .loading-text { font-family:var(--font-mono); color:var(--text2); font-size:13px; }
+  .loading-dots::after { content:'.'; animation:dots 1.5s steps(3) infinite; }
+  @keyframes dots { 0%{content:'.'} 33%{content:'..'} 66%{content:'...'} 100%{content:'.'} }
+  .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:64px 20px; text-align:center; gap:12px; }
+  .empty-icon { font-size:40px; opacity:0.3; }
+  .empty-text { color:var(--text3); font-size:14px; font-family:var(--font-mono); }
+  .error-box { background:var(--red-dim); border:1px solid rgba(239,68,68,0.3); border-radius:8px; padding:14px 16px; font-size:13px; color:var(--red); font-family:var(--font-mono); display:flex; align-items:flex-start; gap:8px; }
+
+  /* ===== HISTORY ===== */
+  .history-item { display:flex; align-items:center; gap:12px; padding:11px 14px; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; margin-bottom:8px; cursor:pointer; transition:all 0.2s; }
+  .history-item:hover { border-color:var(--border); background:var(--bg2); }
+  .history-type { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+  .history-type.lookup { background:var(--orange-dim); }
+  .history-type.bind { background:var(--cyan-dim); }
+  .history-meta { flex:1; }
+  .history-id { font-family:var(--font-mono); font-size:13px; color:var(--text); font-weight:600; }
+  .history-time { font-size:11px; color:var(--text3); }
+  .history-status { font-size:11px; padding:2px 8px; border-radius:99px; font-family:var(--font-mono); }
+  .hist-ok { background:var(--green-dim); color:var(--green); }
+  .hist-err { background:var(--red-dim); color:var(--red); }
+
+  /* ===== PRICING ===== */
+  .pricing-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+  .plan-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:18px; position:relative; transition:all 0.3s; overflow:hidden; }
+  .plan-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--orange),#dc2626); opacity:0; transition:opacity 0.3s; }
+  .plan-card:hover { border-color:var(--orange); transform:translateY(-4px); box-shadow:0 16px 40px rgba(249,115,22,0.15); }
+  .plan-card:hover::before { opacity:1; }
+  .plan-card.featured { border-color:var(--orange); }
+  .plan-card.featured::before { opacity:1; }
+  .plan-badge { position:absolute; top:12px; right:12px; font-size:10px; background:var(--orange); color:#000; padding:3px 8px; border-radius:99px; font-weight:700; font-family:var(--font-mono); letter-spacing:1px; }
+  .plan-type { font-size:10px; color:var(--text3); font-family:var(--font-mono); letter-spacing:2px; margin-bottom:6px; }
+  .plan-price { font-family:var(--font-display); font-size:26px; font-weight:700; color:var(--orange); line-height:1; margin-bottom:4px; }
+  .plan-credits { font-size:12px; color:var(--text2); font-family:var(--font-mono); margin-bottom:14px; }
+  .plan-features { list-style:none; }
+  .plan-features li { display:flex; align-items:center; gap:8px; padding:4px 0; font-size:13px; color:var(--text2); border-bottom:1px solid var(--border2); }
+  .plan-features li:last-child { border-bottom:none; }
+  .feat-check { color:var(--green); font-size:12px; }
+
+  /* ===== HELP / CMD ===== */
+  .cmd-block { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-bottom:10px; }
+  .cmd-name { font-family:var(--font-mono); color:var(--orange); font-size:14px; margin-bottom:4px; }
+  .cmd-desc { font-size:13px; color:var(--text2); line-height:1.5; }
+
+  /* ===== TOAST ===== */
+  #toast { position:fixed; bottom:24px; right:24px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:11px 16px; font-size:13px; font-family:var(--font-mono); z-index:9998; transform:translateY(80px); opacity:0; transition:all 0.3s; max-width:320px; }
+  #toast.show { transform:translateY(0); opacity:1; }
+
+  /* ===== DASHBOARD STATS ===== */
+  .dash-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:14px; margin-bottom:20px; }
+  .dash-stat { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:18px; position:relative; overflow:hidden; transition:all 0.3s; }
+  .dash-stat::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--orange),transparent); }
+  .dash-stat:hover { border-color:var(--orange); transform:translateY(-2px); box-shadow:0 8px 24px rgba(249,115,22,0.1); }
+  .dash-stat-label { font-size:10px; color:var(--text3); font-family:var(--font-mono); letter-spacing:1.5px; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+  .dash-stat-value { font-family:var(--font-display); font-size:32px; font-weight:700; color:var(--orange); line-height:1; margin-bottom:4px; }
+  .dash-stat-sub { font-size:11px; color:var(--text3); font-family:var(--font-mono); }
+  .dash-stat-icon { position:absolute; right:16px; top:16px; font-size:28px; opacity:0.15; }
+
+  /* ===== ACCOUNT PAGE ===== */
+  .account-header { display:flex; align-items:center; gap:20px; padding:24px; background:var(--bg2); border:1px solid var(--border); border-radius:16px; margin-bottom:20px; position:relative; overflow:hidden; }
+  .account-header::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--orange),transparent); }
+  .account-avatar { width:72px; height:72px; border-radius:18px; background:var(--orange-dim); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:28px; color:var(--orange); font-weight:700; flex-shrink:0; position:relative; }
+  .account-avatar-ring { position:absolute; inset:-4px; border-radius:22px; border:2px solid var(--orange); opacity:0.4; animation:pulse-ring 2s infinite; }
+  @keyframes pulse-ring { 0%,100%{opacity:0.4;transform:scale(1)} 50%{opacity:0.8;transform:scale(1.02)} }
+  .account-info { flex:1; }
+  .account-name { font-family:var(--font-display); font-size:20px; font-weight:700; color:var(--text); margin-bottom:4px; word-break:break-word; overflow-wrap:anywhere; }
+  .account-badge { display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px; padding:4px 12px; border-radius:99px; margin-bottom:10px; }
+  .badge-premium { background:linear-gradient(135deg,rgba(234,179,8,0.15),rgba(249,115,22,0.15)); border:1px solid rgba(234,179,8,0.3); color:var(--yellow); }
+  .badge-free { background:var(--bg3); border:1px solid var(--border2); color:var(--text3); }
+  .badge-owner { background:linear-gradient(135deg,rgba(168,85,247,0.15),rgba(249,115,22,0.15)); border:1px solid rgba(168,85,247,0.3); color:var(--purple); }
+  .account-detail-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; }
+  .account-detail-item { background:var(--bg3); border:1px solid var(--border2); border-radius:10px; padding:14px 16px; }
+  .account-detail-label { font-size:10px; color:var(--text3); font-family:var(--font-mono); letter-spacing:1px; margin-bottom:6px; }
+  .account-detail-value { font-size:15px; color:var(--text); font-weight:600; word-break:break-all; }
+  .account-detail-value.accent { color:var(--orange); font-family:var(--font-mono); }
+
+  /* credits display */
+  .credits-display { display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg,rgba(249,115,22,0.1),rgba(220,38,38,0.05)); border:1px solid rgba(249,115,22,0.3); border-radius:14px; padding:20px 24px; margin-bottom:20px; }
+  .credits-left .label { font-size:10px; color:var(--text3); font-family:var(--font-mono); letter-spacing:2px; margin-bottom:4px; }
+  .credits-left .amount { font-family:var(--font-display); font-size:42px; font-weight:700; color:var(--orange); line-height:1; text-shadow:0 0 30px var(--orange-glow); }
+  .credits-left .sub { font-size:11px; color:var(--text2); font-family:var(--font-mono); margin-top:4px; }
+  .credits-right { text-align:right; }
+  .credits-bar-wrap { width:140px; height:6px; background:var(--bg3); border-radius:3px; overflow:hidden; margin-bottom:6px; }
+  .credits-bar { height:100%; background:linear-gradient(90deg,var(--orange),#dc2626); border-radius:3px; transition:width 0.8s ease; box-shadow:0 0 8px var(--orange-glow); }
+
+  /* ===== SETTINGS PAGE ===== */
+  .settings-section { margin-bottom:20px; }
+  .settings-section-title { font-size:10px; color:var(--orange); letter-spacing:2px; font-family:var(--font-mono); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .settings-section-title::after { content:''; flex:1; height:1px; background:var(--border); }
+  .settings-row { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; background:var(--bg2); border:1px solid var(--border2); border-radius:10px; margin-bottom:8px; transition:border-color 0.2s; }
+  .settings-row:hover { border-color:var(--border); }
+  .settings-row-info { flex:1; }
+  .settings-row-title { font-size:14px; font-weight:600; color:var(--text); margin-bottom:2px; }
+  .settings-row-desc { font-size:12px; color:var(--text3); font-family:var(--font-mono); }
+  .settings-row-action { flex-shrink:0; margin-left:16px; }
+  .theme-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:8px; }
+  .theme-btn { height:36px; border-radius:8px; border:2px solid transparent; cursor:pointer; transition:all 0.2s; position:relative; }
+  .theme-btn.active { border-color:#fff; box-shadow:0 0 12px rgba(255,255,255,0.3); }
+  .theme-btn:hover { transform:scale(1.08); }
+  .settings-btn { padding:8px 16px; border-radius:8px; font-size:12px; font-family:var(--font-mono); font-weight:600; letter-spacing:1px; border:1px solid var(--border); background:transparent; color:var(--text2); cursor:pointer; transition:all 0.2s; }
+  .settings-btn:hover { border-color:var(--orange); color:var(--orange); }
+  .settings-btn.danger { border-color:rgba(239,68,68,0.3); color:var(--red); }
+  .settings-btn.danger:hover { background:var(--red-dim); }
+  .settings-input { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-family:var(--font-mono); font-size:13px; outline:none; transition:all 0.2s; width:200px; }
+  .settings-input:focus { border-color:var(--orange); }
+
+  /* user info cards in credits panel */
+  .user-info-card { background:var(--bg3); border:1px solid var(--border2); border-radius:12px; padding:16px; margin-bottom:12px; transition:border-color 0.2s; }
+  .user-info-card:hover { border-color:var(--border); }
+  .user-info-top { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .user-info-avatar { width:40px; height:40px; border-radius:10px; background:var(--orange-dim); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:14px; color:var(--orange); font-weight:700; flex-shrink:0; }
+  .user-info-main { flex:1; min-width:0; }
+  .user-info-name { font-size:14px; font-weight:700; color:var(--text); margin-bottom:2px; display:flex; align-items:center; gap:6px; }
+  .user-info-sub { font-size:11px; color:var(--text3); font-family:var(--font-mono); }
+  .user-info-details { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px; }
+  .user-info-stat { background:var(--bg2); border:1px solid var(--border2); border-radius:8px; padding:8px 10px; }
+  .user-info-stat-label { font-size:9px; color:var(--text3); font-family:var(--font-mono); letter-spacing:1px; margin-bottom:3px; }
+  .user-info-stat-val { font-size:13px; font-weight:600; color:var(--text); font-family:var(--font-mono); }
+  .user-info-actions { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+
+  /* about panel in settings */
+  .about-panel { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:28px; text-align:center; margin-bottom:20px; position:relative; overflow:hidden; }
+  .about-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--orange),transparent); }
+  .about-mlbb-icon { width:72px; height:72px; margin:0 auto 16px; background:radial-gradient(circle at 40% 35%,#ff9500,#cc3300 60%,#660000); border-radius:18px; box-shadow:0 0 40px rgba(249,115,22,0.4); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:34px; font-weight:900; color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,0.3); overflow:hidden; position:relative; }
+  .about-mlbb-icon::after { content:''; position:absolute; inset:0; background:linear-gradient(45deg,transparent 40%,rgba(255,255,255,0.15) 50%,transparent 60%); animation:shimmer 3s infinite; }
+  .about-title { font-family:var(--font-display); font-size:20px; font-weight:700; color:var(--orange); letter-spacing:3px; margin-bottom:4px; }
+  .about-sub { font-family:var(--font-mono); font-size:11px; color:var(--text3); letter-spacing:2px; margin-bottom:14px; }
+  .about-version { display:inline-flex; align-items:center; gap:6px; background:var(--orange-dim); border:1px solid var(--border); border-radius:99px; padding:4px 14px; font-family:var(--font-mono); font-size:12px; color:var(--orange); margin-bottom:16px; }
+  .about-desc { font-size:14px; color:var(--text2); line-height:1.7; max-width:420px; margin:0 auto 16px; }
+  .about-creator { font-family:var(--font-mono); font-size:12px; color:var(--text3); }
+  .about-creator span { color:var(--orange); font-weight:700; }
+
+  /* ===== GLITCH ===== */
+  .glitch { position:relative; display:inline-block; }
+  .glitch::before,.glitch::after { content:attr(data-text); position:absolute; top:0; left:0; width:100%; height:100%; }
+  .glitch::before { color:var(--cyan); clip-path:polygon(0 0,100% 0,100% 40%,0 40%); transform:translateX(-2px); animation:glitch1 4s infinite steps(1); }
+  .glitch::after { color:var(--red); clip-path:polygon(0 60%,100% 60%,100% 100%,0 100%); transform:translateX(2px); animation:glitch2 4s infinite steps(1); }
+  @keyframes glitch1 { 0%,94%{opacity:0} 95%,96%{opacity:1;transform:translateX(-4px)} 97%,100%{opacity:0} }
+  @keyframes glitch2 { 0%,88%{opacity:0} 89%,90%{opacity:1;transform:translateX(4px)} 91%,100%{opacity:0} }
+
+  .terminal-line { font-family:var(--font-mono); font-size:12px; color:var(--text3); padding:6px 0; display:flex; gap:8px; }
+  .terminal-line .prompt { color:var(--orange); }
+  .terminal-line .value { color:var(--cyan); }
+
+  .section-gap { margin-bottom:20px; }
+
+  /* admin credit add section */
+  .admin-panel { background:linear-gradient(135deg,rgba(168,85,247,0.08),rgba(249,115,22,0.05)); border:1px solid rgba(168,85,247,0.3); border-radius:12px; padding:18px; margin-bottom:16px; }
+  .admin-panel-title { font-family:var(--font-mono); font-size:10px; color:var(--purple); letter-spacing:2px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .admin-panel-title::after { content:''; flex:1; height:1px; background:rgba(168,85,247,0.2); }
+  .admin-input-row { display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap; }
+  .admin-input { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:9px 12px; color:var(--text); font-family:var(--font-mono); font-size:13px; outline:none; transition:all 0.2s; flex:1; min-width:120px; }
+  .admin-input:focus { border-color:var(--purple); }
+  .admin-btn { padding:9px 18px; border-radius:8px; font-family:var(--font-mono); font-size:12px; font-weight:600; letter-spacing:1px; border:none; cursor:pointer; transition:all 0.2s; white-space:nowrap; }
+  .admin-btn-add { background:var(--green-dim); border:1px solid rgba(34,197,94,0.3); color:var(--green); }
+  .admin-btn-add:hover { background:rgba(34,197,94,0.2); }
+  .admin-btn-remove { background:var(--red-dim); border:1px solid rgba(239,68,68,0.3); color:var(--red); }
+  .admin-btn-remove:hover { background:rgba(239,68,68,0.2); }
+  .admin-btn-set { background:var(--orange-dim); border:1px solid var(--border); color:var(--orange); }
+  .admin-btn-set:hover { background:rgba(249,115,22,0.2); }
+
+  @media(max-width:768px){
+    /* Hide sidebar entirely on mobile — replaced by bottom nav */
+    .sidebar { display:none; }
+    .main { margin-left:0; }
+
+    /* Bottom navigation bar */
+    .bottom-nav {
+      display:flex !important;
+      position:fixed; bottom:0; left:0; right:0; z-index:200;
+      background:var(--bg2); border-top:1px solid var(--border);
+      padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-item {
+      flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:3px; padding:6px 4px; cursor:pointer; transition:all 0.2s;
+      color:var(--text3); font-size:9px; font-family:var(--font-mono); letter-spacing:0.5px;
+      border:none; background:transparent;
+    }
+    .bottom-nav-item .bnav-icon { font-size:20px; line-height:1; }
+    .bottom-nav-item.active { color:var(--orange); }
+    .bottom-nav-item.active .bnav-icon { filter:drop-shadow(0 0 6px var(--orange-glow)); }
+
+    /* Add bottom padding to content so it clears the nav */
+    .content { padding:12px 12px 90px; }
+
+    /* ===== TOPBAR MOBILE FIX ===== */
+    .topbar {
+      padding:8px 12px;
+      flex-wrap:nowrap;
+      gap:6px;
+      min-height:52px;
+    }
+    .page-title {
+      font-size:10px;
+      letter-spacing:1px;
+      flex-shrink:0;
+      min-width:0;
+    }
+    .topbar-right {
+      gap:5px;
+      flex-shrink:0;
+      align-items:center;
+      overflow:hidden;
+    }
+    /* Hide ONLINE badge on mobile to save space */
+    .status-badge { display:none !important; }
+
+    /* Credits pill — compact */
+    .credits-topbar {
+      font-size:11px;
+      padding:3px 9px;
+      white-space:nowrap;
+      flex-shrink:0;
+    }
+
+    /* User profile bar — show avatar only, hide username */
+    .user-profile-bar {
+      padding:4px 8px;
+      gap:0;
+      min-width:36px;
+      flex-shrink:0;
+    }
+    .user-uid {
+      display:none !important;
+    }
+    .user-avatar {
+      width:28px;
+      height:28px;
+      font-size:10px;
+    }
+
+    /* Forms stack on mobile */
+    .form-grid { grid-template-columns:1fr; gap:10px; }
+    .pricing-grid { grid-template-columns:1fr; }
+    .dash-grid { grid-template-columns:1fr 1fr; }
+    .info-grid { grid-template-columns:1fr 1fr; }
+    .account-detail-grid { grid-template-columns:1fr 1fr; }
+
+    /* Bigger touch targets for inputs and buttons */
+    .form-input { padding:13px 14px; font-size:16px; }
+    .action-btn { padding:15px; font-size:13px; }
+    .login-btn { padding:15px; }
+    .sub-tab { padding:8px 12px; font-size:12px; }
+
+    .credits-display { flex-direction:column; gap:16px; text-align:center; }
+    .credits-right { text-align:center; }
+    .credits-bar-wrap { margin:0 auto 6px; }
+    .account-header { flex-wrap:wrap; gap:12px; padding:14px; }
+    .sub-tabs { gap:3px; }
+    .admin-input-row { flex-direction:column; }
+    .admin-btn { width:100%; }
+    .kda-display { gap:8px; padding:12px; }
+    .otp-digit { width:44px; height:52px; font-size:20px; }
+    .welcome-title { font-size:24px; }
+    .welcome-enter-btn { padding:14px 32px; font-size:13px; }
+
+    /* Dashboard stats — make them readable */
+    .dash-stat { padding:14px 12px; }
+    .dash-stat-val { font-size:22px; }
+    .dash-stat-label { font-size:9px; }
+
+    /* Card body padding tighter on mobile */
+    .card-body { padding:14px 12px; }
+    .card-header { padding:12px 14px; }
+
+    /* Result info grid — 1 column on narrow */
+    .info-grid { grid-template-columns:1fr 1fr; }
+
+    /* Account page name visible */
+    .acc-name { font-size:16px !important; word-break:break-word; }
+    .acc-uid-badge { font-size:10px; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+
+    /* Settings input full width */
+    .settings-input { width:100%; }
+    .settings-row { flex-wrap:wrap; gap:8px; }
+    .settings-row-action { margin-left:0; }
+
+    /* Ban screen mobile */
+    .ban-box { padding:28px 20px; }
+  }
+
+  @media(max-width:400px){
+    .dash-grid { grid-template-columns:1fr; }
+    .account-detail-grid { grid-template-columns:1fr; }
+    .info-grid { grid-template-columns:1fr; }
+    .otp-digit { width:38px; height:46px; font-size:16px; }
+    .credits-topbar { font-size:10px; padding:3px 7px; }
+  }
+
+  /* Bottom nav hidden on desktop */
+  .bottom-nav { display:none; }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcomeScreen">
+  <div class="welcome-scan-line"></div>
+  <div class="welcome-particles" id="welcomeParticles"></div>
+  <div class="welcome-content">
+    <div style="position:relative;display:inline-block;margin-bottom:28px;">
+
+      <div class="welcome-mlbb-logo">  <img src="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDIyNiAyMzMiIHdpZHRoPSIyMjYiIGhlaWdodD0iMjMzIj4KCTxkZWZzPgoJCTxyYWRpYWxHcmFkaWVudCBpZD0iZzEiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMjE3LjQ5NywwLDAsMjE3LjQ5NywzODQuOTgyLDUuMzQ2KSI+CgkJCTxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjIzYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4wNCIgc3RvcC1jb2xvcj0iI2ZlZTUyYyIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4xMiIgc3RvcC1jb2xvcj0iI2ZkZDQxYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4yIiBzdG9wLWNvbG9yPSIjZmRjOTBlIi8+CgkJCTxzdG9wIG9mZnNldD0iLjI4IiBzdG9wLWNvbG9yPSIjZmRjNjBiIi8+CgkJCTxzdG9wIG9mZnNldD0iLjY3IiBzdG9wLWNvbG9yPSIjZjI4ZjNmIi8+CgkJCTxzdG9wIG9mZnNldD0iLjg5IiBzdG9wLWNvbG9yPSIjZWQ2OTNjIi8+CgkJPC9yYWRpYWxHcmFkaWVudD4KCTwvZGVmcz4KCTxzdHlsZT4KCQkuczAgeyBmaWxsOiB1cmwoI2cxKSB9IAoJPC9zdHlsZT4KCTxwYXRoIGNsYXNzPSJzMCIgZD0ibTE4NC41NyAxMjguOTljMCA4Ljc0IDEuMjkgMzIuNTUgMS4yOSAzMi41NS0yNi43MSAzMC4xMS01My4yNiAzNy40MS01My4yNiAzNy40MSAzMy41MS0zMS4wOSAyMS44NS05Ni44NSAyMS44NS05Ni44NWwtNDMuNzIgMzcuOS0yOS4zLTMwLjk0Yy0xLjYyLTIyLjY2IDMuNTYtNDAuOCAzLjU2LTQwLjhsMjcuODUgMzAuMTEgMTEwLjEtOTYuNWMtNDUuMTYgMTguMTQtODMuNzggMTQuNjYtOTYuNjUgMTIuMjMtMTIuODctMi40Mi0zMS4zMy0yLjkxLTM4LjEzLTAuMjQtNi44MSAyLjY3LTIxLjYxIDcuMjgtMjEuNjEgNy4yOCAzLjM5LTUuODMgMjYuMjItMjEuMTMgMjYuMjItMjEuMTMtMTkuNjcgOC41LTI4LjQxIDQuODYtNDMuMjMgMTAuNy00MC4zMSAyNi43LTQyLjczIDQ5Ljc4LTQyLjczIDQ5Ljc4IDAgMCAwLjI0IDk2LjY4LTAuMjUgMTA1LjE4LTAuNDggOC41LTYuNTYgMjkuMTUtNi41NiAyOS4xNWw0My4yMy0zNS4yMmMwIDAgMC4yNS0zNC45Ny0wLjI0LTQ4LjEtMC40OS0xMy4xMi0zLjY0LTM2LjEyLTMuNjQtMzYuMTIgMTIuMTQtMTkuNDMgNTMuMjctMzguNTMgNTMuMjctMzguNTMtMjQuNjEgMjIuNjYtMjIuMDIgNjAuMjQtMjIuMDIgNjAuMjRsMy4wNyA3NC4wMS03MC4xMSA2MS4zN2M4NC4xOS0xNi4xOSAxMjAuMjktOC41NyAxNTYuNzItNy4yOCA1Mi42Mi0xMi45NiA1OC40NS01NC4wOSA1OC40NS01NC4wOSAwIDAgMC42NS0xMDYuODggMC42NS0xMTEuMDkgMC00LjIgNi40Ny0xOS45MiA2LjQ3LTE5LjkybC00MC42NCAzNS4zMWMwIDAtMC42NSA0NC44Ni0wLjY1IDUzLjZ6Ii8+Cjwvc3ZnPg==" style="width:85%;height:85%;object-fit:contain;filter:drop-shadow(0 0 16px rgba(249,115,22,0.7));" alt="Veriton"/></div>
+    </div>
+    <div class="welcome-title glitch" data-text="VERITON">VERITON</div>
+    <div class="welcome-subtitle">MLBB ULTIMATE CHECKER SYSTEM</div>
+    <div class="welcome-creator">Created By <span>Caius</span></div>
+    <div class="welcome-tagline">The most powerful Mobile Legends data intelligence platform. Check, verify, and analyze any MLBB account in seconds.</div>
+    <button class="welcome-enter-btn" onclick="enterToLogin()">ENTER SYSTEM →</button>
+    <div class="welcome-version-badge">VERITON v3.0 · SECURE · ENCRYPTED · 2026</div>
+  </div>
+</div>
+
+<!-- BAN SCREEN -->
+<div id="banScreen">
+  <div class="ban-box">
+    <div class="ban-icon">🚫</div>
+    <div class="ban-title">ACCOUNT BANNED</div>
+    <div class="ban-subtitle">YOUR ACCESS HAS BEEN RESTRICTED</div>
+    <div class="ban-scan"></div>
+    <div class="ban-field">
+      <div class="ban-field-label">REASON</div>
+      <div class="ban-field-value" id="banReason">Violation of Terms of Service</div>
+    </div>
+    <div class="ban-field">
+      <div class="ban-field-label">DURATION</div>
+      <div class="ban-field-value" id="banDuration">Permanent</div>
+    </div>
+    <div class="ban-field">
+      <div class="ban-field-label">BANNED ON</div>
+      <div class="ban-field-value" id="banDate">—</div>
+    </div>
+    <div class="ban-divider"></div>
+    <div style="font-family:var(--font-mono);font-size:12px;color:var(--text3);line-height:1.7;">
+      If you believe this is a mistake, contact the administrator via Telegram.
+    </div>
+    <div class="ban-uid" id="banUidDisplay"></div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo-area">
+      <div class="login-mlbb-icon" style="background:transparent;box-shadow:none;overflow:visible;"><img src="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDIyNiAyMzMiIHdpZHRoPSIyMjYiIGhlaWdodD0iMjMzIj4KCTxkZWZzPgoJCTxyYWRpYWxHcmFkaWVudCBpZD0iZzEiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMjE3LjQ5NywwLDAsMjE3LjQ5NywzODQuOTgyLDUuMzQ2KSI+CgkJCTxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjIzYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4wNCIgc3RvcC1jb2xvcj0iI2ZlZTUyYyIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4xMiIgc3RvcC1jb2xvcj0iI2ZkZDQxYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4yIiBzdG9wLWNvbG9yPSIjZmRjOTBlIi8+CgkJCTxzdG9wIG9mZnNldD0iLjI4IiBzdG9wLWNvbG9yPSIjZmRjNjBiIi8+CgkJCTxzdG9wIG9mZnNldD0iLjY3IiBzdG9wLWNvbG9yPSIjZjI4ZjNmIi8+CgkJCTxzdG9wIG9mZnNldD0iLjg5IiBzdG9wLWNvbG9yPSIjZWQ2OTNjIi8+CgkJPC9yYWRpYWxHcmFkaWVudD4KCTwvZGVmcz4KCTxzdHlsZT4KCQkuczAgeyBmaWxsOiB1cmwoI2cxKSB9IAoJPC9zdHlsZT4KCTxwYXRoIGNsYXNzPSJzMCIgZD0ibTE4NC41NyAxMjguOTljMCA4Ljc0IDEuMjkgMzIuNTUgMS4yOSAzMi41NS0yNi43MSAzMC4xMS01My4yNiAzNy40MS01My4yNiAzNy40MSAzMy41MS0zMS4wOSAyMS44NS05Ni44NSAyMS44NS05Ni44NWwtNDMuNzIgMzcuOS0yOS4zLTMwLjk0Yy0xLjYyLTIyLjY2IDMuNTYtNDAuOCAzLjU2LTQwLjhsMjcuODUgMzAuMTEgMTEwLjEtOTYuNWMtNDUuMTYgMTguMTQtODMuNzggMTQuNjYtOTYuNjUgMTIuMjMtMTIuODctMi40Mi0zMS4zMy0yLjkxLTM4LjEzLTAuMjQtNi44MSAyLjY3LTIxLjYxIDcuMjgtMjEuNjEgNy4yOCAzLjM5LTUuODMgMjYuMjItMjEuMTMgMjYuMjItMjEuMTMtMTkuNjcgOC41LTI4LjQxIDQuODYtNDMuMjMgMTAuNy00MC4zMSAyNi43LTQyLjczIDQ5Ljc4LTQyLjczIDQ5Ljc4IDAgMCAwLjI0IDk2LjY4LTAuMjUgMTA1LjE4LTAuNDggOC41LTYuNTYgMjkuMTUtNi41NiAyOS4xNWw0My4yMy0zNS4yMmMwIDAgMC4yNS0zNC45Ny0wLjI0LTQ4LjEtMC40OS0xMy4xMi0zLjY0LTM2LjEyLTMuNjQtMzYuMTIgMTIuMTQtMTkuNDMgNTMuMjctMzguNTMgNTMuMjctMzguNTMtMjQuNjEgMjIuNjYtMjIuMDIgNjAuMjQtMjIuMDIgNjAuMjRsMy4wNyA3NC4wMS03MC4xMSA2MS4zN2M4NC4xOS0xNi4xOSAxMjAuMjktOC41NyAxNTYuNzItNy4yOCA1Mi42Mi0xMi45NiA1OC40NS01NC4wOSA1OC40NS01NC4wOSAwIDAgMC42NS0xMDYuODggMC42NS0xMTEuMDkgMC00LjIgNi40Ny0xOS45MiA2LjQ3LTE5LjkybC00MC42NCAzNS4zMWMwIDAtMC42NSA0NC44Ni0wLjY1IDUzLjZ6Ii8+Cjwvc3ZnPg==" style="width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(249,115,22,0.6));" alt="Veriton"/></div>
+      <div class="login-title">VERITON</div>
+      <div class="login-sub-title">MLBB ULTIMATE CHECKER · SECURE ACCESS</div>
+    </div>
+
+    <div class="login-progress">
+      <div class="login-prog-dot active" id="dot1"></div>
+      <div class="login-prog-dot" id="dot2"></div>
+      <div class="login-prog-dot" id="dot3"></div>
+    </div>
+
+    <div class="login-card">
+      <div class="login-card-inner">
+        <!-- STEP 1 -->
+        <div id="step1">
+          <div class="login-step-label">STEP 01 / 02</div>
+          <div class="login-step-title">Enter Telegram User ID</div>
+          <div class="login-step-desc">Enter your Telegram User ID. An OTP will be sent to your Telegram account via the @VeritonWebBot.</div>
+          <div class="login-err" id="s1err"></div>
+          <input class="login-input" id="userIdInput" type="number" placeholder="e.g. 123456789" autocomplete="off"/>
+          <button class="login-btn" id="sendOtpBtn" onclick="sendOTP()">SEND OTP →</button>
+          <div style="margin-top:14px;padding:11px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;">
+            <div class="terminal-line" style="margin:0;padding:0;"><span class="prompt">$</span><span style="color:var(--text3);font-size:11px;"> Don't know your ID? Message <span style="color:var(--orange)">@userinfobot</span> on Telegram</span></div>
+          </div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step2" style="display:none;">
+          <div class="login-step-label">STEP 02 / 02</div>
+          <div class="login-step-title">Enter OTP Code</div>
+          <div class="login-step-desc" id="otpDesc">A 6-digit OTP has been sent to your Telegram. Enter it below.</div>
+          <div class="login-err" id="s2err"></div>
+          <div class="login-ok" id="s2ok">✓ OTP sent successfully to the bot!</div>
+          <div class="otp-inputs">
+            <input class="otp-digit" id="otp0" maxlength="1" inputmode="numeric"/>
+            <input class="otp-digit" id="otp1" maxlength="1" inputmode="numeric"/>
+            <input class="otp-digit" id="otp2" maxlength="1" inputmode="numeric"/>
+            <input class="otp-digit" id="otp3" maxlength="1" inputmode="numeric"/>
+            <input class="otp-digit" id="otp4" maxlength="1" inputmode="numeric"/>
+            <input class="otp-digit" id="otp5" maxlength="1" inputmode="numeric"/>
+          </div>
+          <button class="login-btn" id="verifyOtpBtn" onclick="verifyOTP()">VERIFY & LOGIN</button>
+          <button class="login-btn secondary" onclick="backToStep1()">← Change User ID</button>
+          <div class="resend-row">
+            <span class="resend-timer" id="resendTimer">Resend in <span id="resendCount">60</span>s</span>
+            <span class="resend-link" id="resendLink" onclick="resendOTP()">Resend OTP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:14px;font-size:10px;color:var(--text3);font-family:var(--font-mono);">VERITON SYSTEM · SECURE · ENCRYPTED · 2026</div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon" style="background:transparent;box-shadow:none;overflow:visible;display:flex;align-items:center;justify-content:center;"><img src="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDIyNiAyMzMiIHdpZHRoPSIyMjYiIGhlaWdodD0iMjMzIj4KCTxkZWZzPgoJCTxyYWRpYWxHcmFkaWVudCBpZD0iZzEiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMjE3LjQ5NywwLDAsMjE3LjQ5NywzODQuOTgyLDUuMzQ2KSI+CgkJCTxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjIzYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4wNCIgc3RvcC1jb2xvcj0iI2ZlZTUyYyIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4xMiIgc3RvcC1jb2xvcj0iI2ZkZDQxYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4yIiBzdG9wLWNvbG9yPSIjZmRjOTBlIi8+CgkJCTxzdG9wIG9mZnNldD0iLjI4IiBzdG9wLWNvbG9yPSIjZmRjNjBiIi8+CgkJCTxzdG9wIG9mZnNldD0iLjY3IiBzdG9wLWNvbG9yPSIjZjI4ZjNmIi8+CgkJCTxzdG9wIG9mZnNldD0iLjg5IiBzdG9wLWNvbG9yPSIjZWQ2OTNjIi8+CgkJPC9yYWRpYWxHcmFkaWVudD4KCTwvZGVmcz4KCTxzdHlsZT4KCQkuczAgeyBmaWxsOiB1cmwoI2cxKSB9IAoJPC9zdHlsZT4KCTxwYXRoIGNsYXNzPSJzMCIgZD0ibTE4NC41NyAxMjguOTljMCA4Ljc0IDEuMjkgMzIuNTUgMS4yOSAzMi41NS0yNi43MSAzMC4xMS01My4yNiAzNy40MS01My4yNiAzNy40MSAzMy41MS0zMS4wOSAyMS44NS05Ni44NSAyMS44NS05Ni44NWwtNDMuNzIgMzcuOS0yOS4zLTMwLjk0Yy0xLjYyLTIyLjY2IDMuNTYtNDAuOCAzLjU2LTQwLjhsMjcuODUgMzAuMTEgMTEwLjEtOTYuNWMtNDUuMTYgMTguMTQtODMuNzggMTQuNjYtOTYuNjUgMTIuMjMtMTIuODctMi40Mi0zMS4zMy0yLjkxLTM4LjEzLTAuMjQtNi44MSAyLjY3LTIxLjYxIDcuMjgtMjEuNjEgNy4yOCAzLjM5LTUuODMgMjYuMjItMjEuMTMgMjYuMjItMjEuMTMtMTkuNjcgOC41LTI4LjQxIDQuODYtNDMuMjMgMTAuNy00MC4zMSAyNi43LTQyLjczIDQ5Ljc4LTQyLjczIDQ5Ljc4IDAgMCAwLjI0IDk2LjY4LTAuMjUgMTA1LjE4LTAuNDggOC41LTYuNTYgMjkuMTUtNi41NiAyOS4xNWw0My4yMy0zNS4yMmMwIDAgMC4yNS0zNC45Ny0wLjI0LTQ4LjEtMC40OS0xMy4xMi0zLjY0LTM2LjEyLTMuNjQtMzYuMTIgMTIuMTQtMTkuNDMgNTMuMjctMzguNTMgNTMuMjctMzguNTMtMjQuNjEgMjIuNjYtMjIuMDIgNjAuMjQtMjIuMDIgNjAuMjRsMy4wNyA3NC4wMS03MC4xMSA2MS4zN2M4NC4xOS0xNi4xOSAxMjAuMjktOC41NyAxNTYuNzItNy4yOCA1Mi42Mi0xMi45NiA1OC40NS01NC4wOSA1OC40NS01NC4wOSAwIDAgMC42NS0xMDYuODggMC42NS0xMTEuMDkgMC00LjIgNi40Ny0xOS45MiA2LjQ3LTE5LjkybC00MC42NCAzNS4zMWMwIDAtMC42NSA0NC44Ni0wLjY1IDUzLjZ6Ii8+Cjwvc3ZnPg==" style="width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 0 6px rgba(249,115,22,0.6));" alt="V"/></div>
+      <div class="logo-text">
+        <div class="logo-title">VERITON</div>
+        <div class="logo-sub">DASHBOARD</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">MAIN</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </div>
+      <div class="nav-item" onclick="showPage('checker',this)">
+        <span class="nav-icon">🏠</span>
+        <span>Checker</span>
+      </div>
+      <div class="nav-item" onclick="showPage('history',this)">
+        <span class="nav-icon">📋</span>
+        <span>History</span>
+      </div>
+      <div class="nav-section-label">ACCOUNT</div>
+      <div class="nav-item" onclick="showPage('account',this)">
+        <span class="nav-icon">👤</span>
+        <span>Account</span>
+      </div>
+      <div class="nav-item" onclick="showPage('pricing',this)">
+        <span class="nav-icon">💰</span>
+        <span>Pricing</span>
+      </div>
+      <div class="nav-section-label">SYSTEM</div>
+      <div class="nav-item" onclick="showPage('settings',this)">
+        <span class="nav-icon">⚙️</span>
+        <span>Settings</span>
+      </div>
+      <div class="nav-item" onclick="showPage('help',this)">
+        <span class="nav-icon">❓</span>
+        <span>Help</span>
+      </div>
+
+      <div class="nav-item" onclick="confirmLogout()" style="color:var(--red);margin-top:8px;">
+        <span class="nav-icon">🚪</span>
+        <span>Logout</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">© Veriton 2026 · By Caius</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="page-title" id="pageTitle">DASHBOARD</div>
+      <div class="topbar-right">
+        <div class="status-badge"><div class="status-dot"></div>ONLINE</div>
+        <div class="credits-topbar" id="creditsTopbar">⚡ <span id="creditsTopbarVal">0</span> CR</div>
+        <div class="user-profile-bar" id="userProfileBar">
+          <div class="user-avatar" id="userAvatarText">--</div>
+          <span class="user-uid" id="userUidDisplay">---</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page" id="page-dashboard">
+        <div class="dash-grid" id="dashGrid">
+          <div class="dash-stat owner-only-stat" style="display:none;">
+            <div class="dash-stat-icon">👥</div>
+            <div class="dash-stat-label">📊 TOTAL USERS</div>
+            <div class="dash-stat-value" id="statTotalUsers">0</div>
+            <div class="dash-stat-sub">Registered accounts</div>
+          </div>
+          <div class="dash-stat owner-only-stat" style="display:none;">
+            <div class="dash-stat-icon">⭐</div>
+            <div class="dash-stat-label">💎 PREMIUM USERS</div>
+            <div class="dash-stat-value" id="statPremiumUsers">0</div>
+            <div class="dash-stat-sub">Active premium plans</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-icon">⚡</div>
+            <div class="dash-stat-label">🔥 YOUR CREDITS</div>
+            <div class="dash-stat-value" id="statMyCredits">0</div>
+            <div class="dash-stat-sub">Available balance</div>
+          </div>
+          <div class="dash-stat">
+            <div class="dash-stat-icon">🎮</div>
+            <div class="dash-stat-label">📈 TOTAL CHECKS</div>
+            <div class="dash-stat-value" id="statTotalChecks">0</div>
+            <div class="dash-stat-sub">All-time lookups</div>
+          </div>
+        </div>
+
+        <!-- Welcome card -->
+        <div class="card section-gap">
+          <div class="card-header"><span class="card-title">🎯 WELCOME BACK</span></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:200px;">
+                <div style="font-family:var(--font-display);font-size:16px;color:var(--orange);margin-bottom:6px;" id="welcomeUserName">Loading...</div>
+                <div style="font-size:13px;color:var(--text2);line-height:1.6;">Welcome to Veriton Ultimate Checker — the most comprehensive MLBB data intelligence tool. Use the Checker to lookup any player's full profile, bind info, and battle records.</div>
+              </div>
+              <div style="text-align:center;">
+                <div style="font-family:var(--font-mono);font-size:10px;color:var(--text3);letter-spacing:1px;margin-bottom:4px;">ACCOUNT STATUS</div>
+                <div class="account-badge badge-free" id="dashStatusBadge">⬜ FREE USER</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">🚀 QUICK ACTIONS</span></div>
+          <div class="card-body" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="settings-btn" onclick="showPage('checker',document.querySelector('.nav-item:nth-child(2)'))">🏠 Go to Checker</button>
+            <button class="settings-btn" onclick="showPage('account',document.querySelector('.nav-item:nth-child(4)'))">👤 View Account</button>
+            <button class="settings-btn" onclick="showPage('pricing',document.querySelector('.nav-item:nth-child(5)'))">💰 Buy Credits</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKER PAGE -->
+      <div class="page" id="page-checker">
+        <div class="card section-gap">
+          <div class="card-header">
+            <span class="card-title">PLAYER DETAILS</span>
+            <div class="status-badge"><div class="status-dot"></div>READY</div>
+          </div>
+          <div class="card-body">
+            <div class="sub-tabs">
+              <button class="sub-tab active" onclick="switchSubTab('lookup-sub',this)">👤 Lookup</button>
+              <button class="sub-tab" onclick="switchSubTab('bind-sub',this)">🔗 Bind</button>
+              <button class="sub-tab" onclick="switchSubTab('find-sub',this)">🔍 Find</button>
+              <button class="sub-tab" onclick="switchSubTab('history-sub',this)">📋 History</button>
+            </div>
+
+            <!-- LOOKUP -->
+            <div id="lookup-sub">
+              <div class="cost-badge">⚡ COST: <strong>1 CREDIT</strong></div>
+              <div class="form-grid">
+                <div class="form-group"><label>ROLE ID</label><input class="form-input" id="lookupRoleId" type="text" placeholder="123456789"/></div>
+                <div class="form-group"><label>ZONE ID</label><input class="form-input" id="lookupZoneId" type="text" placeholder="1234"/></div>
+              </div>
+              <button class="action-btn" id="lookupBtn" onclick="doLookup()">LOOKUP</button>
+            </div>
+
+            <!-- BIND -->
+            <div id="bind-sub" style="display:none;">
+              <div class="cost-badge">⚡ COST: <strong>1 CREDIT</strong></div>
+              <div class="form-grid">
+                <div class="form-group"><label>ROLE ID</label><input class="form-input" id="bindRoleId" type="text" placeholder="123456789"/></div>
+                <div class="form-group"><label>ZONE ID</label><input class="form-input" id="bindZoneId" type="text" placeholder="1234"/></div>
+              </div>
+              <button class="action-btn" id="bindBtn" onclick="doBind()">BIND CHECK</button>
+            </div>
+
+            <!-- FIND -->
+            <div id="find-sub" style="display:none;">
+              <div class="cost-badge">⚡ COST: <strong>1.0 CREDITS</strong></div>
+              <div class="form-grid" style="grid-template-columns:1fr;">
+                <div class="form-group"><label>PLAYER NAME</label><input class="form-input" id="findName" type="text" placeholder="Enter player name..."/></div>
+              </div>
+              <button class="action-btn" onclick="showToast('Find feature — contact admin','warn')">FIND PLAYER</button>
+            </div>
+
+            <!-- HISTORY SUB -->
+            <div id="history-sub" style="display:none;">
+              <div id="checkerHistoryList">
+                <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No history yet</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="resultArea">
+          <div class="empty-state"><div class="empty-icon">🎮</div><div class="empty-text">Enter Role ID and Zone ID to start</div></div>
+        </div>
+      </div>
+
+      <!-- HISTORY PAGE -->
+      <div class="page" id="page-history">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">RECENT CHECKS</span>
+            <button onclick="clearHistory()" style="font-size:11px;background:transparent;border:1px solid var(--border);color:var(--text2);padding:4px 10px;border-radius:6px;cursor:pointer;font-family:var(--font-mono);">Clear</button>
+          </div>
+          <div class="card-body" id="historyPageList">
+            <div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No history yet</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNT PAGE -->
+      <div class="page" id="page-account">
+        <div class="account-header">
+          <div class="account-avatar" id="accAvatarWrapper">
+            <div class="account-avatar-ring"></div>
+            <img id="accAvatarImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:16px;"/>
+            <span id="accAvatarText">--</span>
+          </div>
+          <div class="account-info">
+            <div class="account-name" id="accName">Loading...</div>
+            <div class="account-badge badge-free" id="accBadge">⬜ FREE USER</div>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--text3);" id="accRegistered">Registered: —</div>
+          </div>
+          <div style="text-align:right;">
+            <button class="settings-btn" onclick="showPage('settings',document.querySelector('[onclick*=settings]'))">⚙️ Settings</button>
+          </div>
+        </div>
+
+        <!-- Credits display -->
+        <div class="credits-display">
+          <div class="credits-left">
+            <div class="label">CURRENT BALANCE</div>
+            <div class="amount" id="accCredits">0</div>
+            <div class="sub">Credits Available</div>
+          </div>
+          <div class="credits-right">
+            <div class="credits-bar-wrap">
+              <div class="credits-bar" id="creditsBar" style="width:0%"></div>
+            </div>
+            <div style="font-family:var(--font-mono);font-size:10px;color:var(--text3);" id="creditsBarLabel">0 / 1000 credits used</div>
+            <button class="settings-btn" style="margin-top:10px;" onclick="showPage('pricing',document.querySelector('[onclick*=pricing]'))">+ Buy Credits</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">ACCOUNT DETAILS</span></div>
+          <div class="card-body">
+            <div class="account-detail-grid">
+              <div class="account-detail-item">
+                <div class="account-detail-label">TELEGRAM USER ID</div>
+                <div class="account-detail-value accent" id="accUserId">—</div>
+              </div>
+              <div class="account-detail-item">
+                <div class="account-detail-label">TELEGRAM USERNAME</div>
+                <div class="account-detail-value" id="accUsername">Loading...</div>
+              </div>
+              <div class="account-detail-item">
+                <div class="account-detail-label">FULL NAME</div>
+                <div class="account-detail-value" id="accFullName">Loading...</div>
+              </div>
+              <div class="account-detail-item">
+                <div class="account-detail-label">REGISTERED AT</div>
+                <div class="account-detail-value" id="accRegDate">—</div>
+              </div>
+              <div class="account-detail-item">
+                <div class="account-detail-label">ACCOUNT TYPE</div>
+                <div class="account-detail-value accent" id="accType">Free User</div>
+              </div>
+              <div class="account-detail-item">
+                <div class="account-detail-label">TOTAL CHECKS DONE</div>
+                <div class="account-detail-value accent" id="accTotalChecks">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRICING PAGE -->
+      <div class="page" id="page-pricing">
+        <div class="card section-gap">
+          <div class="card-header"><span class="card-title">GROUP CREDITS PLANS</span></div>
+          <div class="card-body">
+            <div class="pricing-grid">
+              <div class="plan-card"><div class="plan-type">PLAN 1</div><div class="plan-price">₱55</div><div class="plan-credits">400 Credits · No Expiry</div><ul class="plan-features"><li><span class="feat-check">✓</span>Unlimited Lookups</li><li><span class="feat-check">✓</span>Unlimited Binds</li><li><span class="feat-check">✓</span>Full MLBB Data</li></ul></div>
+              <div class="plan-card"><div class="plan-type">PLAN 2</div><div class="plan-price">₱189</div><div class="plan-credits">1,099 Credits · No Expiry</div><ul class="plan-features"><li><span class="feat-check">✓</span>Unlimited Lookups</li><li><span class="feat-check">✓</span>Unlimited Binds</li><li><span class="feat-check">✓</span>Full MLBB Data</li></ul></div>
+              <div class="plan-card featured"><div class="plan-badge">POPULAR</div><div class="plan-type">PLAN 3</div><div class="plan-price">₱279</div><div class="plan-credits">1,506 Credits · No Expiry</div><ul class="plan-features"><li><span class="feat-check">✓</span>Unlimited Lookups</li><li><span class="feat-check">✓</span>Unlimited Binds</li><li><span class="feat-check">✓</span>Full MLBB Data</li><li><span class="feat-check">✓</span>Priority Support</li></ul></div>
+              <div class="plan-card"><div class="plan-type">PLAN 4</div><div class="plan-price">₱469</div><div class="plan-credits">2,099 Credits · No Expiry</div><ul class="plan-features"><li><span class="feat-check">✓</span>Unlimited Lookups</li><li><span class="feat-check">✓</span>Unlimited Binds</li><li><span class="feat-check">✓</span>Full MLBB Data</li><li><span class="feat-check">✓</span>Priority Support</li></ul></div>
+              <div class="plan-card"><div class="plan-type">PLAN 5 · ULTIMATE</div><div class="plan-price">₱655</div><div class="plan-credits">5,099 Credits · No Expiry</div><ul class="plan-features"><li><span class="feat-check">✓</span>Unlimited Lookups</li><li><span class="feat-check">✓</span>Unlimited Binds</li><li><span class="feat-check">✓</span>Full MLBB Data</li><li><span class="feat-check">✓</span>VIP Support</li></ul></div>
+            </div>
+          </div>
+        </div>
+        <div class="card section-gap">
+          <div class="card-header"><span class="card-title">PERSONAL PREMIUM PLANS</span></div>
+          <div class="card-body">
+            <div class="pricing-grid">
+              <div class="plan-card"><div class="plan-type">TYPE 1</div><div class="plan-price">₱50</div><div class="plan-credits">3 Days · Unlimited</div></div>
+              <div class="plan-card"><div class="plan-type">TYPE 2</div><div class="plan-price">₱130</div><div class="plan-credits">7 Days · Unlimited</div></div>
+              <div class="plan-card featured"><div class="plan-badge">VALUE</div><div class="plan-type">TYPE 3</div><div class="plan-price">₱230</div><div class="plan-credits">30 Days · Unlimited</div></div>
+              <div class="plan-card"><div class="plan-type">TYPE 4</div><div class="plan-price">₱699</div><div class="plan-credits">Lifetime · Unlimited</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">HOW TO ORDER</span></div>
+          <div class="card-body">
+            <div class="terminal-line"><span class="prompt">$</span><span>Message the Veriton bot on Telegram: <span style="color:var(--orange)">@VeritonWebBot</span></span></div>
+            <div class="terminal-line"><span class="prompt">$</span><span>Use command: <span class="value">/buy</span> to see available plans</span></div>
+            <div class="terminal-line"><span class="prompt">$</span><span>GCash payments accepted · Instant delivery</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div class="page" id="page-settings">
+
+        <!-- About section -->
+        <div class="about-panel">
+          <div class="about-mlbb-icon" style="background:transparent;box-shadow:none;overflow:visible;"><img src="data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmlld0JveD0iMCAwIDIyNiAyMzMiIHdpZHRoPSIyMjYiIGhlaWdodD0iMjMzIj4KCTxkZWZzPgoJCTxyYWRpYWxHcmFkaWVudCBpZD0iZzEiIGN4PSIwIiBjeT0iMCIgcj0iMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMjE3LjQ5NywwLDAsMjE3LjQ5NywzODQuOTgyLDUuMzQ2KSI+CgkJCTxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjIzYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4wNCIgc3RvcC1jb2xvcj0iI2ZlZTUyYyIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4xMiIgc3RvcC1jb2xvcj0iI2ZkZDQxYSIvPgoJCQk8c3RvcCBvZmZzZXQ9Ii4yIiBzdG9wLWNvbG9yPSIjZmRjOTBlIi8+CgkJCTxzdG9wIG9mZnNldD0iLjI4IiBzdG9wLWNvbG9yPSIjZmRjNjBiIi8+CgkJCTxzdG9wIG9mZnNldD0iLjY3IiBzdG9wLWNvbG9yPSIjZjI4ZjNmIi8+CgkJCTxzdG9wIG9mZnNldD0iLjg5IiBzdG9wLWNvbG9yPSIjZWQ2OTNjIi8+CgkJPC9yYWRpYWxHcmFkaWVudD4KCTwvZGVmcz4KCTxzdHlsZT4KCQkuczAgeyBmaWxsOiB1cmwoI2cxKSB9IAoJPC9zdHlsZT4KCTxwYXRoIGNsYXNzPSJzMCIgZD0ibTE4NC41NyAxMjguOTljMCA4Ljc0IDEuMjkgMzIuNTUgMS4yOSAzMi41NS0yNi43MSAzMC4xMS01My4yNiAzNy40MS01My4yNiAzNy40MSAzMy41MS0zMS4wOSAyMS44NS05Ni44NSAyMS44NS05Ni44NWwtNDMuNzIgMzcuOS0yOS4zLTMwLjk0Yy0xLjYyLTIyLjY2IDMuNTYtNDAuOCAzLjU2LTQwLjhsMjcuODUgMzAuMTEgMTEwLjEtOTYuNWMtNDUuMTYgMTguMTQtODMuNzggMTQuNjYtOTYuNjUgMTIuMjMtMTIuODctMi40Mi0zMS4zMy0yLjkxLTM4LjEzLTAuMjQtNi44MSAyLjY3LTIxLjYxIDcuMjgtMjEuNjEgNy4yOCAzLjM5LTUuODMgMjYuMjItMjEuMTMgMjYuMjItMjEuMTMtMTkuNjcgOC41LTI4LjQxIDQuODYtNDMuMjMgMTAuNy00MC4zMSAyNi43LTQyLjczIDQ5Ljc4LTQyLjczIDQ5Ljc4IDAgMCAwLjI0IDk2LjY4LTAuMjUgMTA1LjE4LTAuNDggOC41LTYuNTYgMjkuMTUtNi41NiAyOS4xNWw0My4yMy0zNS4yMmMwIDAgMC4yNS0zNC45Ny0wLjI0LTQ4LjEtMC40OS0xMy4xMi0zLjY0LTM2LjEyLTMuNjQtMzYuMTIgMTIuMTQtMTkuNDMgNTMuMjctMzguNTMgNTMuMjctMzguNTMtMjQuNjEgMjIuNjYtMjIuMDIgNjAuMjQtMjIuMDIgNjAuMjRsMy4wNyA3NC4wMS03MC4xMSA2MS4zN2M4NC4xOS0xNi4xOSAxMjAuMjktOC41NyAxNTYuNzItNy4yOCA1Mi42Mi0xMi45NiA1OC40NS01NC4wOSA1OC40NS01NC4wOSAwIDAgMC42NS0xMDYuODggMC42NS0xMTEuMDkgMC00LjIgNi40Ny0xOS45MiA2LjQ3LTE5LjkybC00MC42NCAzNS4zMWMwIDAtMC42NSA0NC44Ni0wLjY1IDUzLjZ6Ii8+Cjwvc3ZnPg==" style="width:80%;height:80%;object-fit:contain;filter:drop-shadow(0 0 12px rgba(249,115,22,0.6));" alt="Veriton"/></div>
+          <div class="about-title">VERITON</div>
+          <div class="about-sub">MLBB ULTIMATE CHECKER SYSTEM</div>
+          <div class="about-version">🔖 Version 3.0.0</div>
+          <div class="about-desc">Veriton is the most powerful MLBB account data intelligence tool. Check player profiles, bind accounts, and battle records with real-time API access. Built for the MLBB community.</div>
+          <div class="about-creator">Created by <span>Caius</span> · Powered by Veriton Bot · 2026</div>
+        </div>
+
+        <!-- Theme settings -->
+        <div class="settings-section">
+          <div class="settings-section-title">🎨 APPEARANCE</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Accent Theme</div>
+              <div class="settings-row-desc">Choose your color theme</div>
+            </div>
+            <div class="settings-row-action">
+              <div class="theme-grid">
+                <div class="theme-btn active" id="theme-default" style="background:linear-gradient(135deg,#f97316,#dc2626);" onclick="setTheme('default',this)" title="Orange"></div>
+                <div class="theme-btn" id="theme-blue" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);" onclick="setTheme('blue',this)" title="Blue"></div>
+                <div class="theme-btn" id="theme-green" style="background:linear-gradient(135deg,#22c55e,#15803d);" onclick="setTheme('green',this)" title="Green"></div>
+                <div class="theme-btn" id="theme-purple" style="background:linear-gradient(135deg,#a855f7,#7e22ce);" onclick="setTheme('purple',this)" title="Purple"></div>
+                <div class="theme-btn" id="theme-red" style="background:linear-gradient(135deg,#ef4444,#991b1b);" onclick="setTheme('red',this)" title="Red"></div>
+                <div class="theme-btn" id="theme-cyan" style="background:linear-gradient(135deg,#06b6d4,#0e7490);" onclick="setTheme('cyan',this)" title="Cyan"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- About settings -->
+        <div class="settings-section">
+          <div class="settings-section-title">ℹ️ BOT & WEBSITE INFO</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">About Text</div>
+              <div class="settings-row-desc">Shown in about section</div>
+            </div>
+            <div class="settings-row-action">
+              <input class="settings-input" id="settingsAboutText" value="Veriton is the most powerful MLBB account data intelligence tool." placeholder="Enter about text..."/>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Bot Username</div>
+              <div class="settings-row-desc">Your Telegram bot username</div>
+            </div>
+            <div class="settings-row-action">
+              <input class="settings-input" id="settingsBotUser" value="@VeritonWebBot" placeholder="@BotUsername"/>
+            </div>
+          </div>
+          <div style="margin-top:10px;text-align:right;">
+            <button class="settings-btn" onclick="saveSettings()">💾 Save Settings</button>
+          </div>
+        </div>
+
+        <!-- Account actions -->
+        <div class="settings-section">
+          <div class="settings-section-title">🔐 ACCOUNT</div>
+          <div class="settings-row">
+            <div class="settings-row-info">
+              <div class="settings-row-title">Logout</div>
+              <div class="settings-row-desc">Sign out from Veriton system</div>
+            </div>
+            <div class="settings-row-action">
+              <button class="settings-btn danger" onclick="confirmLogout()">🚪 Logout</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- HELP PAGE -->
+      <div class="page" id="page-help">
+        <div class="card section-gap">
+          <div class="card-header"><span class="card-title">BOT COMMANDS</span></div>
+          <div class="card-body">
+            <div class="cmd-block"><div class="cmd-name">/check [role_id] [zone_id]</div><div class="cmd-desc">Lookup complete MLBB player profile including stats, heroes, skins, and social info.</div></div>
+            <div class="cmd-block"><div class="cmd-name">/bind [role_id] [zone_id]</div><div class="cmd-desc">Check all bind accounts (Google, Facebook, TikTok, etc.) and device info.</div></div>
+            <div class="cmd-block"><div class="cmd-name">/credits</div><div class="cmd-desc">View your current credit balance.</div></div>
+            <div class="cmd-block"><div class="cmd-name">/buy</div><div class="cmd-desc">View personal premium plans and how to order.</div></div>
+            <div class="cmd-block"><div class="cmd-name">/help</div><div class="cmd-desc">Show all available commands.</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">FEATURES</span></div>
+          <div class="card-body">
+            <div class="info-grid">
+              <div class="info-item"><div class="info-key">MATCH PERFORMANCE</div><div class="info-val">KDA, MVP, Win Rate, Recent Match</div></div>
+              <div class="info-item"><div class="info-key">SKINS & COSMETICS</div><div class="info-val">All skin types, count, purchase date</div></div>
+              <div class="info-item"><div class="info-key">SOCIAL & POPULARITY</div><div class="info-val">Followers, squad, affinity list</div></div>
+              <div class="info-item"><div class="info-key">LOCATION & INSIGHTS</div><div class="info-val">Login history, country, device tracking</div></div>
+              <div class="info-item"><div class="info-key">BIND INFORMATION</div><div class="info-val">All linked platforms and devices</div></div>
+              <div class="info-item"><div class="info-key">CREDIT SYSTEM</div><div class="info-val">Per-check credit deduction system</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CREDITS MANAGEMENT PAGE (OWNER ONLY) -->
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="bottom-nav-item active" id="bnav-dashboard" onclick="showPage('dashboard',this);setBottomNav('bnav-dashboard')">
+    <span class="bnav-icon">🏠</span>HOME
+  </button>
+  <button class="bottom-nav-item" id="bnav-checker" onclick="showPage('checker',this);setBottomNav('bnav-checker')">
+    <span class="bnav-icon">🎮</span>CHECK
+  </button>
+  <button class="bottom-nav-item" id="bnav-history" onclick="showPage('history',this);setBottomNav('bnav-history')">
+    <span class="bnav-icon">📋</span>HISTORY
+  </button>
+  <button class="bottom-nav-item" id="bnav-account" onclick="showPage('account',this);setBottomNav('bnav-account')">
+    <span class="bnav-icon">👤</span>ACCOUNT
+  </button>
+  <button class="bottom-nav-item" id="bnav-more" onclick="toggleMobileMenu()">
+    <span class="bnav-icon">☰</span>MORE
+  </button>
+</nav>
+
+<!-- MOBILE MORE MENU -->
+<div id="mobileMoreMenu" style="display:none;position:fixed;bottom:70px;left:0;right:0;z-index:199;background:var(--bg2);border-top:1px solid var(--border);padding:12px;animation:slideUp 0.2s ease;">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+    <button onclick="showPage('pricing',null);setBottomNav('');closeMobileMenu()" style="padding:14px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;">💰 Pricing</button>
+    <button onclick="showPage('settings',null);setBottomNav('');closeMobileMenu()" style="padding:14px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;">⚙️ Settings</button>
+    <button onclick="showPage('help',null);setBottomNav('');closeMobileMenu()" style="padding:14px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;">❓ Help</button>
+    <button onclick="confirmLogout();closeMobileMenu()" style="padding:14px;border-radius:10px;background:var(--red-dim);border:1px solid rgba(239,68,68,0.3);color:var(--red);font-family:var(--font-body);font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;">🚪 Logout</button>
+  </div>
+</div>
+<div id="mobileOverlay" onclick="closeMobileMenu()" style="display:none;position:fixed;inset:0;z-index:198;background:rgba(0,0,0,0.5);"></div>
+
+<div id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+// Bot token is NO LONGER exposed in the frontend.
+// OTP send/verify now goes through /api/bot (server-side).
+const BOT_API   = '/api/bot';  // server-side bot handler
+const PROXY_URL = '/api/db';   // Vercel serverless function — /api/db.js
+const OWNER_UID = '6511143869';
+
+// ─── Security: Content-Security-Policy meta tag support ──────────────────────
+// CSP is set via Vercel headers (vercel.json) — this is a secondary reminder.
+
+// ===== STATE =====
+let historyList    = [];
+let currentSubTab  = 'lookup-sub';
+let currentUserId  = null;
+// currentOTP and otpExpiry are now managed SERVER-SIDE via /api/bot
+let resendInterval = null;
+let resendSeconds  = 60;
+let tgUserData     = {};
+let _ownerStats    = { total: 0, premium: 0 };
+
+// ===== API HELPER =====
+async function apiPost(action, body = {}) {
+  const r = await fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, ...body })
+  });
+  if (!r.ok) throw new Error('API error ' + r.status);
+  return r.json();
+}
+async function apiGet(action, params = {}) {
+  const qs = new URLSearchParams({ action, ...params }).toString();
+  const r = await fetch(`${PROXY_URL}?${qs}`);
+  if (!r.ok) throw new Error('API error ' + r.status);
+  return r.json();
+}
+
+// ===== DATABASE =====
+async function dbRead() {
+  try {
+    const j = await apiGet('read');
+    return j.record || { users: {} };
+  } catch(e) { console.warn('DB read error:', e); return { users: {} }; }
+}
+
+async function dbGetUser(uid) {
+  try {
+    const j = await apiGet('getUser', { uid });
+    return j.user || null;
+  } catch(e) { return null; }
+}
+
+async function dbRegisterUser(uid) {
+  try {
+    return await apiPost('registerUser', { uid });
+  } catch(e) { return null; }
+}
+
+async function dbDeductCredit(uid) {
+  try {
+    const j = await apiPost('deduct', { uid });
+    if (!j.ok) return false;
+    return j.credits;
+  } catch(e) { console.warn('Deduct error:', e); return false; }
+}
+
+async function dbFetchOwnerStats() {
+  try {
+    const j = await apiGet('stats', { callerUid: OWNER_UID });
+    _ownerStats = { total: j.total || 0, premium: j.premium || 0 };
+  } catch(e) {}
+}
+
+// ===== LOCAL CACHE (non-credit data: name, photo, tg info) =====
+function getLocalProfile(uid) {
+  try { return JSON.parse(localStorage.getItem('vprofile_' + uid) || '{}'); } catch(e) { return {}; }
+}
+function saveLocalProfile(uid, data) {
+  const ex = getLocalProfile(uid);
+  localStorage.setItem('vprofile_' + uid, JSON.stringify({ ...ex, ...data }));
+}
+function getUser(uid) {
+  const p = getLocalProfile(uid);
+  return {
+    uid,
+    credits:    p.credits    !== undefined ? p.credits : 0,
+    type:       p.type       || (uid === OWNER_UID ? 'owner' : 'free'),
+    tgName:     p.tgName     || '',
+    tgUsername: p.tgUsername || '',
+    checks:     p.checks     || 0,
+    registered: p.registered || new Date().toISOString(),
+    ...p
+  };
+}
+function saveUser(uid, data) { saveLocalProfile(uid, data); }
+
+async function refreshCreditsFromDB(uid) {
+  const dbUser = await dbGetUser(uid);
+  if (dbUser) {
+    saveLocalProfile(uid, { credits: dbUser.credits || 0, type: dbUser.type || 'free' });
+    return dbUser;
+  }
+  return { credits: 0, type: 'free' };
+}
+
+function getTotalUsers()   { return _ownerStats.total; }
+function getPremiumUsers() { return _ownerStats.premium; }
+
+// ===== WELCOME PARTICLES =====
+function spawnParticles() {
+  const container = document.getElementById('welcomeParticles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `left:${Math.random()*100}%;animation-duration:${4+Math.random()*6}s;animation-delay:${Math.random()*6}s;--drift:${(Math.random()-0.5)*100}px;`;
+    container.appendChild(p);
+  }
+}
+
+function enterToLogin() {
+  const ws = document.getElementById('welcomeScreen');
+  ws.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+  ws.style.opacity = '0';
+  ws.style.transform = 'scale(1.05)';
+  setTimeout(() => {
+    ws.style.display = 'none';
+    const ls = document.getElementById('loginScreen');
+    ls.style.display = 'flex';
+    ls.style.opacity = '0';
+    setTimeout(() => { ls.style.transition = 'opacity 0.5s'; ls.style.opacity = '1'; }, 10);
+  }, 600);
+}
+
+// ===== AUTH =====
+window.addEventListener('DOMContentLoaded', async () => {
+  spawnParticles();
+  loadTheme();
+  const saved = localStorage.getItem('veriton_uid');
+  if (saved) {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'none';
+    // Show a loading state briefly, then check ban
+    try {
+      const dbUser = await dbGetUser(saved);
+      if (dbUser && dbUser.banned) {
+        showBanScreen(saved, dbUser);
+      } else {
+        await loginSuccess(saved);
+      }
+    } catch(e) {
+      // Network issue — still let them in with cached data
+      await loginSuccess(saved);
+    }
+  }
+  setupOtpInputs();
+});
+
+function setupOtpInputs() {
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById('otp' + i);
+    if (!el) continue;
+    el.addEventListener('input', e => {
+      e.target.value = e.target.value.replace(/[^0-9]/g,'').slice(-1);
+      if (e.target.value && i < 5) document.getElementById('otp'+(i+1)).focus();
+      if (getOtpValue().length === 6) setTimeout(verifyOTP, 300);
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !e.target.value && i > 0) document.getElementById('otp'+(i-1)).focus();
+      if (e.key === 'Enter') verifyOTP();
+    });
+    el.addEventListener('paste', e => {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+      for (let j = 0; j < paste.length; j++) { const inp = document.getElementById('otp'+j); if(inp) inp.value=paste[j]; }
+      if (paste.length === 6) setTimeout(verifyOTP, 300);
+    });
+  }
+}
+
+function getOtpValue() { let v=''; for(let i=0;i<6;i++) v+=(document.getElementById('otp'+i).value||''); return v; }
+function clearOtpInputs() { for(let i=0;i<6;i++){const el=document.getElementById('otp'+i);if(el)el.value='';} const f=document.getElementById('otp0');if(f)f.focus(); }
+// generateOTP is now server-side only — removed from client
+function showS1Err(msg) { const el=document.getElementById('s1err'); el.textContent='⚠ '+msg; el.style.display='block'; setTimeout(()=>{el.style.display='none';},5000); }
+function showS2Err(msg) { const el=document.getElementById('s2err'); el.textContent='⚠ '+msg; el.style.display='block'; }
+function hideS2Err() { const el=document.getElementById('s2err'); if(el) el.style.display='none'; }
+
+async function sendOTP() {
+  const input = document.getElementById('userIdInput');
+  const uid   = (input.value||'').trim().replace(/\D/g,'');
+  if (!uid || uid.length < 5 || uid.length > 20) { showS1Err('Enter a valid Telegram User ID (5–20 digits)'); input.focus(); return; }
+  const btn = document.getElementById('sendOtpBtn');
+  btn.disabled = true; btn.textContent = 'SENDING...';
+  currentUserId = uid;
+  // OTP is generated server-side — NOT stored in JS
+  try {
+    const r = await fetch(BOT_API, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ _botAction:'sendOTP', uid })
+    });
+    if (!r.ok) { showS1Err('Server error. Please try again.'); btn.disabled=false; btn.textContent='SEND OTP →'; return; }
+    const data = await r.json();
+    if (!data.ok) {
+      showS1Err(data.reason==='user_not_found'
+        ? 'User not found. Send /start to @VeritonWebBot first.'
+        : 'Failed to send OTP: '+(data.reason||'Unknown error'));
+      btn.disabled=false; btn.textContent='SEND OTP →'; return;
+    }
+    document.getElementById('step1').style.display='none';
+    document.getElementById('step2').style.display='block';
+    document.getElementById('dot1').classList.remove('active'); document.getElementById('dot1').classList.add('done');
+    document.getElementById('dot2').classList.add('active');
+    const okEl=document.getElementById('s2ok'); okEl.style.display='flex';
+    hideS2Err();
+    const f=document.getElementById('otp0'); if(f) f.focus();
+    startResendTimer();
+  } catch(e) { showS1Err('Network error: '+e.message); }
+  btn.disabled=false; btn.textContent='SEND OTP →';
+}
+
+function startResendTimer() {
+  resendSeconds = 60;
+  const timer=document.getElementById('resendTimer'), link=document.getElementById('resendLink');
+  if(timer) timer.style.display='inline';
+  if(link) link.style.display='none';
+  clearInterval(resendInterval);
+  resendInterval = setInterval(()=>{
+    resendSeconds--;
+    const cnt=document.getElementById('resendCount'); if(cnt) cnt.textContent=resendSeconds;
+    if(resendSeconds<=0){clearInterval(resendInterval);if(timer)timer.style.display='none';if(link)link.style.display='inline';}
+  },1000);
+}
+
+async function resendOTP() {
+  const link=document.getElementById('resendLink'); if(link) link.style.display='none';
+  clearOtpInputs(); hideS2Err();
+  try {
+    const r = await fetch(BOT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({_botAction:'sendOTP',uid:currentUserId})});
+    const data = await r.json();
+    if(data.ok){const ok=document.getElementById('s2ok');if(ok){ok.textContent='✓ New OTP sent to your Telegram!';ok.style.display='flex';}startResendTimer();}
+    else showS2Err('Resend failed: '+(data.reason||'Error'));
+  } catch(e){ showS2Err('Network error.'); }
+}
+
+async function verifyOTP() {
+  const code=getOtpValue();
+  if(code.length<6){showS2Err('Enter all 6 digits.');return;}
+  const btn=document.getElementById('verifyOtpBtn');
+  btn.disabled=true; btn.textContent='VERIFYING...';
+  try {
+    const r = await fetch(BOT_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({_botAction:'verifyOTP',uid:currentUserId,otp:code})});
+    const data = await r.json();
+    if(data.ok){
+      document.getElementById('dot2').classList.remove('active'); document.getElementById('dot2').classList.add('done');
+      document.getElementById('dot3').classList.add('active');
+      clearInterval(resendInterval);
+      localStorage.setItem('veriton_uid',currentUserId);
+      setTimeout(()=>loginSuccess(currentUserId),500);
+    } else {
+      const msgs={wrong_code:'Incorrect OTP. Try again.',expired:'OTP expired. Request a new one.',too_many_attempts:'Too many attempts. Request a new OTP.',no_otp:'No OTP found. Request a new one.'};
+      showS2Err(msgs[data.reason]||'Verification failed.');
+      document.querySelectorAll('.otp-digit').forEach(el=>{el.style.borderColor='var(--red)';el.style.boxShadow='0 0 0 2px rgba(239,68,68,0.2)';});
+      setTimeout(()=>{document.querySelectorAll('.otp-digit').forEach(el=>{el.style.borderColor='';el.style.boxShadow='';});if(data.reason==='wrong_code')clearOtpInputs();},800);
+      btn.disabled=false; btn.textContent='VERIFY & LOGIN';
+    }
+  } catch(e) {
+    showS2Err('Network error. Try again.');
+    btn.disabled=false; btn.textContent='VERIFY & LOGIN';
+  }
+}
+
+function backToStep1() {
+  document.getElementById('step2').style.display='none';
+  document.getElementById('step1').style.display='block';
+  document.getElementById('dot2').classList.remove('active');
+  document.getElementById('dot1').classList.remove('done'); document.getElementById('dot1').classList.add('active');
+  clearInterval(resendInterval);
+}
+
+// ===== TELEGRAM PROFILE (fetched server-side via bot) =====
+async function fetchTgUserData(uid) {
+  // Profile data is stored in DB during registration — read from DB
+  try {
+    const j = await apiGet('getUser', { uid });
+    if (j.user) {
+      const u = j.user;
+      return { first_name: u.firstName || '', last_name: u.lastName || '', username: u.username || '' };
+    }
+  } catch(e){}
+  return null;
+}
+
+async function fetchTgProfilePhoto(uid) {
+  // Profile photos are not fetched client-side to avoid exposing the bot token
+  // The avatar uses the last 2 digits of UID as a text avatar
+  const avatarEl = document.getElementById('userAvatarText');
+  if (avatarEl) avatarEl.textContent = uid.toString().slice(-2);
+}
+
+
+async function loginSuccess(uid) {
+  currentUserId = uid;
+  // Hide login screen
+  const ls = document.getElementById('loginScreen');
+  if (ls) { ls.style.transition = 'opacity 0.4s ease'; ls.style.opacity = '0'; setTimeout(()=>{ ls.style.display='none'; }, 400); }
+
+  // Register user if first time (no-op if already exists)
+  const regResult = await dbRegisterUser(uid);
+  const dbUser    = regResult ? regResult.user : await dbGetUser(uid);
+
+  // Ban check
+  if (dbUser && dbUser.banned) {
+    showBanScreen(uid, dbUser);
+    return;
+  }
+
+  // Sync credits + type from server
+  if (dbUser) {
+    saveLocalProfile(uid, {
+      credits:     dbUser.credits     || 0,
+      type:        dbUser.type        || 'free',
+      totalChecks: dbUser.totalChecks || 0,
+      registered:  dbUser.createdAt   || new Date().toISOString()
+    });
+  }
+
+  // Fetch Telegram profile data (non-blocking)
+  fetchTgUserData(uid).then(tgData => {
+    if (!tgData) return;
+    tgUserData = tgData;
+    const fullName = [tgData.first_name, tgData.last_name].filter(Boolean).join(' ') || ('User ' + uid);
+    const username = tgData.username ? '@' + tgData.username : '—';
+    saveUser(uid, { tgName: fullName, tgUsername: username });
+    // Update UI after TG data loads
+    const uidEl = document.getElementById('userUidDisplay');
+    if (uidEl) uidEl.textContent = tgData.username ? '@' + tgData.username : 'UID: ' + uid;
+    updateDashboard();
+    updateAccountPage();
+  });
+
+  // Show user bar immediately
+  const user = getUser(uid);
+  document.getElementById('userProfileBar').style.display   = 'flex';
+  document.getElementById('creditsTopbar').style.display    = 'flex';
+  document.getElementById('creditsTopbarVal').textContent   = user.credits;
+  document.getElementById('userUidDisplay').textContent     = 'UID: ' + uid;
+  document.getElementById('userAvatarText').textContent     = uid.toString().slice(-2);
+
+  // Owner: fetch real stats in background
+  if (uid === OWNER_UID) {
+    document.querySelectorAll('.owner-only-stat').forEach(el => el.style.display = 'block');
+    dbFetchOwnerStats().then(() => updateDashboard());
+  }
+
+  fetchTgProfilePhoto(uid);
+  showPage('dashboard', document.querySelector('.nav-item'));
+  updateDashboard();
+  updateAccountPage();
+  localStorage.setItem('veriton_uid', uid);
+  setTimeout(() => showToast('✓ Access granted · Welcome back!', 'ok'), 500);
+}
+
+function showBanScreen(uid, userData) {
+  const bs = document.getElementById('banScreen');
+  document.getElementById('banReason').textContent = userData.banReason || 'Violation of Terms of Service';
+  document.getElementById('banDuration').textContent = userData.banDuration || 'Permanent';
+  document.getElementById('banDate').textContent = userData.bannedAt
+    ? new Date(userData.bannedAt).toLocaleString()
+    : '—';
+  document.getElementById('banUidDisplay').textContent = 'UID: ' + uid;
+  bs.style.display = 'flex';
+  bs.style.opacity = '0';
+  setTimeout(()=>{ bs.style.transition='opacity 0.5s'; bs.style.opacity='1'; }, 10);
+}
+
+function updateDashboard() {
+  const user     = getUser(currentUserId);
+  const isOwnerU = currentUserId === OWNER_UID;
+  document.getElementById('statTotalUsers').textContent   = getTotalUsers();
+  document.getElementById('statPremiumUsers').textContent = getPremiumUsers();
+  document.getElementById('statMyCredits').textContent    = user.credits;
+  document.getElementById('statTotalChecks').textContent  = user.checks || 0;
+  document.getElementById('creditsTopbarVal').textContent = user.credits;
+  const fullName = user.tgName || ('User ' + currentUserId);
+  document.getElementById('welcomeUserName').textContent  = 'Hello, ' + fullName + '!';
+  const badge = document.getElementById('dashStatusBadge');
+  if (isOwnerU)               { badge.textContent = '👑 OWNER';        badge.className = 'account-badge badge-owner'; }
+  else if (user.type === 'premium') { badge.textContent = '⭐ PREMIUM USER'; badge.className = 'account-badge badge-premium'; }
+  else                        { badge.textContent = '⬜ FREE USER';    badge.className = 'account-badge badge-free'; }
+}
+
+function updateAccountPage() {
+  const user = getUser(currentUserId);
+  const fullName = user.tgName || ('User '+currentUserId);
+  const username = user.tgUsername || '—';
+  // Show profile photo if available
+  const img = document.getElementById('accAvatarImg');
+  const txt = document.getElementById('accAvatarText');
+  if (user.tgPhotoUrl && img) {
+    img.src = user.tgPhotoUrl; img.style.display = 'block';
+    if (txt) txt.style.display = 'none';
+  } else {
+    if (img) img.style.display = 'none';
+    if (txt) { txt.style.display = 'flex'; txt.textContent = currentUserId.toString().slice(-2); }
+  }
+  document.getElementById('accName').textContent = fullName;
+  document.getElementById('accUserId').textContent = currentUserId;
+  document.getElementById('accUsername').textContent = username;
+  document.getElementById('accFullName').textContent = fullName;
+  document.getElementById('accTotalChecks').textContent = user.checks || 0;
+  const regDate = user.registered ? new Date(user.registered).toLocaleString() : '—';
+  document.getElementById('accRegDate').textContent = regDate;
+  document.getElementById('accRegistered').textContent = 'Registered: ' + regDate;
+  document.getElementById('accCredits').textContent = user.credits;
+  const maxCr = Math.max(user.credits, 1000);
+  const pct = Math.min((user.credits/maxCr)*100, 100);
+  document.getElementById('creditsBar').style.width = pct+'%';
+  document.getElementById('creditsBarLabel').textContent = user.credits + ' credits';
+  const badge = document.getElementById('accBadge');
+  const typeEl = document.getElementById('accType');
+  if (currentUserId === OWNER_UID) { badge.textContent='👑 OWNER'; badge.className='account-badge badge-owner'; typeEl.textContent='Owner'; }
+  else if (user.type==='premium') { badge.textContent='⭐ PREMIUM USER'; badge.className='account-badge badge-premium'; typeEl.textContent='Premium User'; }
+  else { badge.textContent='⬜ FREE USER'; badge.className='account-badge badge-free'; typeEl.textContent='Free User'; }
+}
+
+async function deductCredits(amount) {
+  // Server handles the atomic deduct — no pre-read needed
+  const newBal = await dbDeductCredit(currentUserId);
+  if (newBal === false) return false;
+
+  // Sync local cache with confirmed server balance
+  const checks = (getUser(currentUserId).checks || 0) + 1;
+  saveUser(currentUserId, { credits: newBal, checks });
+  document.getElementById('creditsTopbarVal').textContent = newBal;
+  updateDashboard();
+  updateAccountPage();
+  return true;
+}
+
+// ===== LOGOUT =====
+function setBottomNav(activeId) {
+  document.querySelectorAll('.bottom-nav-item').forEach(el => el.classList.remove('active'));
+  if (activeId) { const el = document.getElementById(activeId); if(el) el.classList.add('active'); }
+}
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobileMoreMenu');
+  const overlay = document.getElementById('mobileOverlay');
+  const isOpen = menu.style.display !== 'none';
+  menu.style.display = isOpen ? 'none' : 'block';
+  overlay.style.display = isOpen ? 'none' : 'block';
+}
+function closeMobileMenu() {
+  document.getElementById('mobileMoreMenu').style.display = 'none';
+  document.getElementById('mobileOverlay').style.display = 'none';
+}
+
+function confirmLogout() {
+  if (!confirm('Logout from Veriton Website?')) return; doLogout();
+}
+function doLogout() {
+  localStorage.removeItem('veriton_uid');
+  currentUserId=null;
+  clearInterval(resendInterval);
+  document.getElementById('step1').style.display='block';
+  document.getElementById('step2').style.display='none';
+  document.getElementById('userIdInput').value='';
+  document.getElementById('s1err').style.display='none';
+  document.getElementById('s2ok').style.display='none';
+  for(let i=0;i<6;i++){const el=document.getElementById('otp'+i);if(el)el.value='';}
+  ['dot1','dot2','dot3'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active','done');});
+  document.getElementById('dot1').classList.add('active');
+  document.getElementById('userProfileBar').style.display='none';
+  document.getElementById('creditsTopbar').style.display='none';
+  tgUserData = {};
+  const ls=document.getElementById('loginScreen');
+  ls.style.display='flex'; ls.style.opacity='0';
+  setTimeout(()=>{ls.style.transition='opacity 0.4s';ls.style.opacity='1';},10);
+  showToast('Logged out','ok');
+}
+
+// ===== NAV =====
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg = document.getElementById('page-'+id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if (el && el.classList && el.classList.contains('nav-item')) el.classList.add('active');
+  const titles = {dashboard:'DASHBOARD',checker:'CHECKER',history:'HISTORY',account:'ACCOUNT',pricing:'PRICING',settings:'SETTINGS',help:'HELP'};
+  document.getElementById('pageTitle').textContent = titles[id] || id.toUpperCase();
+  if (id==='history') renderHistoryPage();
+  if (id==='account') updateAccountPage();
+  if (id==='dashboard') updateDashboard();
+  // Sync bottom nav
+  const bnavMap = {dashboard:'bnav-dashboard',checker:'bnav-checker',history:'bnav-history',account:'bnav-account'};
+  if (bnavMap[id]) setBottomNav(bnavMap[id]);
+  closeMobileMenu();
+  // Scroll to top on page change
+  window.scrollTo(0,0);
+}
+
+// ===== SUB TABS =====
+function switchSubTab(id, el) {
+  currentSubTab = id;
+  ['lookup-sub','bind-sub','find-sub','history-sub'].forEach(t=>{
+    const e=document.getElementById(t); if(e) e.style.display = t===id?'block':'none';
+  });
+  el.closest('.sub-tabs').querySelectorAll('.sub-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  if (id==='history-sub') renderCheckerHistory();
+}
+
+// ===== SETTINGS =====
+function setTheme(name, el) {
+  document.body.className = name==='default' ? '' : 'theme-'+name;
+  document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  localStorage.setItem('veriton_theme', name);
+  showToast('Theme updated','ok');
+}
+function loadTheme() {
+  const t = localStorage.getItem('veriton_theme') || 'default';
+  document.body.className = t==='default' ? '' : 'theme-'+t;
+  const btn = document.getElementById('theme-'+t);
+  if (btn) { document.querySelectorAll('.theme-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+}
+function saveSettings() {
+  const about = document.getElementById('settingsAboutText').value;
+  const bot = document.getElementById('settingsBotUser').value;
+  localStorage.setItem('veriton_about', about);
+  localStorage.setItem('veriton_bot', bot);
+  showToast('Settings saved','ok');
+}
+
+// ===== API =====
+async function callAPI(roleId, zoneId, type) {
+  const r = await fetch(PROXY_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'check', roleId, zoneId, type })
+  });
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  const json = await r.json();
+  if (json.status===-1 || !json.data) throw new Error('No data returned');
+  return json.data;
+}
+
+// ===== LOOKUP =====
+async function doLookup(resultEl, roleId, zoneId) {
+  if (!resultEl) {
+    resultEl=document.getElementById('resultArea');
+    roleId=document.getElementById('lookupRoleId').value.trim();
+    zoneId=document.getElementById('lookupZoneId').value.trim();
+  }
+  if (!roleId||!zoneId){showToast('Enter Role ID and Zone ID','err');return;}
+  if (!await deductCredits(1)){showToast('Not enough credits!','err');return;}
+  const btn=document.getElementById('lookupBtn');
+  if(btn){btn.disabled=true;btn.textContent='PROCESSING...';btn.classList.add('loading');}
+  resultEl.innerHTML=`<div class="loading-overlay"><div class="loader"></div><div class="loading-text">Fetching player data<span class="loading-dots"></span></div></div>`;
+  try {
+    const data=await callAPI(roleId,zoneId,'lookup');
+    addHistory(roleId,zoneId,'lookup',true,data);
+    resultEl.innerHTML=renderLookupResult(data,roleId,zoneId);
+    showToast('✓ Lookup successful','ok');
+  } catch(e) {
+    addHistory(roleId,zoneId,'lookup',false,null);
+    resultEl.innerHTML=`<div class="error-box">⚠ ${e.message}</div>`;
+    showToast('Lookup failed: '+e.message,'err');
+  } finally {
+    if(btn){btn.disabled=false;btn.textContent='LOOKUP';btn.classList.remove('loading');}
+  }
+  updateDashboard();
+}
+
+// ===== BIND =====
+async function doBind() {
+  const roleId=document.getElementById('bindRoleId').value.trim();
+  const zoneId=document.getElementById('bindZoneId').value.trim();
+  if(!roleId||!zoneId){showToast('Enter Role ID and Zone ID','err');return;}
+  if(!await deductCredits(1)){showToast('Not enough credits!','err');return;}
+  const btn=document.getElementById('bindBtn');
+  btn.disabled=true;btn.textContent='PROCESSING...';btn.classList.add('loading');
+  const resultEl=document.getElementById('resultArea');
+  resultEl.innerHTML=`<div class="loading-overlay"><div class="loader"></div><div class="loading-text">Checking bind info<span class="loading-dots"></span></div></div>`;
+  try {
+    const data=await callAPI(roleId,zoneId,'bind');
+    addHistory(roleId,zoneId,'bind',true,data);
+    resultEl.innerHTML=renderBindResult(data,roleId,zoneId);
+    showToast('✓ Bind check successful','ok');
+  } catch(e) {
+    addHistory(roleId,zoneId,'bind',false,null);
+    resultEl.innerHTML=`<div class="error-box">⚠ ${e.message}</div>`;
+    showToast('Bind failed: '+e.message,'err');
+  } finally {
+    btn.disabled=false;btn.textContent='BIND CHECK';btn.classList.remove('loading');
+  }
+  updateDashboard();
+}
+
+// ===== RENDER LOOKUP =====
+function sv(v){return(v===null||v===undefined||['none','null','','n/a','unknown','-','--'].includes(String(v).toLowerCase()))?'—':String(v);}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderLookupResult(d,roleId,zoneId){
+  const top3=d.top_3_hero_details||[];
+  const lmd=d.last_match_data||{};
+  const locs=d.locations_logged||[];
+  const affs=d.affinity_list||[];
+  let skinBadges='';
+  const skins=[['supreme_skins','skin-supreme','Supreme'],['grand_skins','skin-grand','Grand'],['exquisite_skins','skin-exquisite','Exquisite'],['deluxe_skins','skin-deluxe','Deluxe'],['exceptional_skins','skin-exceptional','Exceptional'],['common_skins','skin-common','Common']];
+  skins.forEach(([k,cls,lbl])=>{const val=d[k];if(val!==null&&val!==undefined&&String(val)!=='0')skinBadges+=`<span class="skin-badge ${cls}">${lbl}: ${esc(val)}</span>`;});
+  let heroRows='';
+  top3.forEach((h,i)=>{heroRows+=`<div class="hero-row"><span class="hero-rank">#${i+1}</span><span class="hero-name">${esc(h.hero||'—')}</span><span class="hero-stats">${esc(h.matches||0)} matches · ${esc(h.win_rate||'—')} WR · Power ${esc(h.power||'—')}</span></div>`;});
+  if(!heroRows)heroRows='<div class="empty-text" style="font-size:13px;padding:8px 0;">No hero data</div>';
+  const kills=sv(lmd.kills),deaths=sv(lmd.deaths),assists=sv(lmd.assists);
+  return `<div class="result-panel"><div class="card section-gap"><div class="card-header"><span class="card-title">⚡ LOOKUP RESULT</span><span class="tier-badge">${esc(sv(d.current_tier))}</span></div><div class="card-body">
+  <div class="result-section-title">IDENTITY</div>
+  <div class="info-grid" style="margin-bottom:16px;">
+    <div class="info-item"><div class="info-key">ROLE ID</div><div class="info-val highlight">${esc(sv(d.role_id||roleId))}</div></div>
+    <div class="info-item"><div class="info-key">ZONE ID</div><div class="info-val highlight">${esc(sv(d.zone_id||zoneId))}</div></div>
+    <div class="info-item"><div class="info-key">NAME</div><div class="info-val">${esc(sv(d.name))}</div></div>
+    <div class="info-item"><div class="info-key">LEVEL</div><div class="info-val">${esc(sv(d.level))}</div></div>
+    <div class="info-item"><div class="info-key">MAX TIER</div><div class="info-val">${esc(sv(d.max_tier))}</div></div>
+    <div class="info-item"><div class="info-key">CREATION DATE</div><div class="info-val">${esc(sv(d.ttl))}</div></div>
+  </div>
+  <div class="result-section-title">COLLECTION</div>
+  <div class="info-grid" style="margin-bottom:12px;">
+    <div class="info-item"><div class="info-key">HERO COUNT</div><div class="info-val highlight">${esc(sv(d.hero_count))}</div></div>
+    <div class="info-item"><div class="info-key">SKIN COUNT</div><div class="info-val highlight">${esc(sv(d.skin_count))}</div></div>
+    <div class="info-item"><div class="info-key">COLLECTOR LV</div><div class="info-val">${esc(sv(d.collector_level))}</div></div>
+    <div class="info-item"><div class="info-key">COLLECTOR TITLE</div><div class="info-val">${esc(sv(d.collector_title))}</div></div>
+    <div class="info-item"><div class="info-key">LATEST SKIN DATE</div><div class="info-val">${esc(sv(d.latest_skin_purchase_date))}</div></div>
+    <div class="info-item"><div class="info-key">LAST HERO BUY</div><div class="info-val">${esc(sv(d.last_hero_purchase))}</div></div>
+  </div>
+  ${skinBadges?`<div style="margin-bottom:16px;">${skinBadges}</div>`:''}
+  <div class="result-section-title">SOCIAL & SQUAD</div>
+  <div class="info-grid" style="margin-bottom:16px;">
+    <div class="info-item"><div class="info-key">SQUAD</div><div class="info-val">${esc(sv(d.squad_name))} ${esc(sv(d.squad_prefix))}</div></div>
+    <div class="info-item"><div class="info-key">SQUAD ID</div><div class="info-val">${esc(sv(d.squad_id))}</div></div>
+    <div class="info-item"><div class="info-key">FOLLOWERS</div><div class="info-val">${esc(sv(d.followers))}</div></div>
+    <div class="info-item"><div class="info-key">TOTAL LIKES</div><div class="info-val">${esc(sv(d.total_likes))}</div></div>
+    <div class="info-item"><div class="info-key">CREDITS SCORE</div><div class="info-val">${esc(sv(d.credits_score))}</div></div>
+    <div class="info-item"><div class="info-key">FLAGS</div><div class="info-val">${esc(sv(d.flags_percentage))}</div></div>
+  </div>
+  <div class="result-section-title">TOP 3 HEROES</div>
+  <div style="margin-bottom:16px;">${heroRows}</div>
+  <div class="result-section-title">LAST MATCH</div>
+  <div class="kda-display" style="margin-bottom:10px;">
+    <div class="kda-item"><div class="kda-label">KILLS</div><div class="kda-val kda-kills">${esc(kills)}</div></div>
+    <div class="kda-item"><div class="kda-label">DEATHS</div><div class="kda-val kda-deaths">${esc(deaths)}</div></div>
+    <div class="kda-item"><div class="kda-label">ASSISTS</div><div class="kda-val kda-assists">${esc(assists)}</div></div>
+  </div>
+  <div class="info-grid" style="margin-bottom:16px;">
+    <div class="info-item"><div class="info-key">HERO USED</div><div class="info-val">${esc(sv(lmd.hero_name))}</div></div>
+    <div class="info-item"><div class="info-key">GOLD</div><div class="info-val">${esc(sv(lmd.gold))}</div></div>
+    <div class="info-item"><div class="info-key">HERO DMG</div><div class="info-val">${esc(sv(lmd.hero_damage))}</div></div>
+    <div class="info-item"><div class="info-key">TURRET DMG</div><div class="info-val">${esc(sv(lmd.turret_damage))}</div></div>
+    <div class="info-item"><div class="info-key">DMG TAKEN</div><div class="info-val">${esc(sv(lmd.damage_taken))}</div></div>
+    <div class="info-item"><div class="info-key">DURATION</div><div class="info-val">${esc(sv(d.last_match_duration))}</div></div>
+  </div>
+  <div class="result-section-title">BATTLE RECORDS</div>
+  <div class="info-grid" style="margin-bottom:16px;">
+    <div class="info-item"><div class="info-key">TOTAL MATCHES</div><div class="info-val highlight">${esc(sv(d.total_match_played))}</div></div>
+    <div class="info-item"><div class="info-key">TOTAL WINS</div><div class="info-val">${esc(sv(d.total_wins))}</div></div>
+    <div class="info-item"><div class="info-key">WIN RATE</div><div class="info-val">${esc(sv(d.overall_win_rate))}</div></div>
+    <div class="info-item"><div class="info-key">TOTAL MVP</div><div class="info-val">${esc(sv(d.total_mvp))}</div></div>
+    <div class="info-item"><div class="info-key">KDA</div><div class="info-val highlight">${esc(sv(d.kda))}</div></div>
+    <div class="info-item"><div class="info-key">WIN STREAK</div><div class="info-val">${esc(sv(d.longest_win_streak))}</div></div>
+    <div class="info-item"><div class="info-key">SAVAGE</div><div class="info-val">${esc(sv(d.savage_kill))}</div></div>
+    <div class="info-item"><div class="info-key">MANIAC</div><div class="info-val">${esc(sv(d.maniac_kill))}</div></div>
+    <div class="info-item"><div class="info-key">LEGENDARY</div><div class="info-val">${esc(sv(d.legendary_kill))}</div></div>
+    <div class="info-item"><div class="info-key">ACHIEVEMENT PTS</div><div class="info-val">${esc(sv(d.achievement_points))}</div></div>
+  </div>
+  <div class="result-section-title">LOCATION & ACTIVITY</div>
+  <div class="info-grid">
+    <div class="info-item"><div class="info-key">LAST LOGIN</div><div class="info-val">${esc(sv(d.last_login))}</div></div>
+    <div class="info-item"><div class="info-key">LAST COUNTRY</div><div class="info-val">${esc(sv(d.last_country_logged))}</div></div>
+    <div class="info-item"><div class="info-key">LOCATIONS</div><div class="info-val">${esc(locs.join(', ')||'—')}</div></div>
+    <div class="info-item"><div class="info-key">AFFINITY LIST</div><div class="info-val">${esc(affs.join(', ')||'—')}</div></div>
+  </div>
+  </div></div></div>`;
+}
+
+function renderBindResult(d,roleId,zoneId){
+  const accounts=d.bind_accounts||[];
+  const devices=d.devices||{};
+  const android=devices.android||{};
+  const ios=devices.ios||{};
+  const platformIcons={Moonton:'🎮',VK:'🌐',Google:'🟢',TikTok:'🎵',Facebook:'📘',Apple:'🍎','Game Center':'🎯',Telegram:'✈️',WhatsApp:'💬'};
+  let platformsHtml='';
+  accounts.forEach(acc=>{
+    const platform=acc.platform||'Unknown';
+    const icon=platformIcons[platform]||'🔗';
+    platformsHtml+=`<div class="platform-row"><span class="platform-name">${icon} ${esc(platform)}</span>${acc.connected&&acc.details?`<span class="platform-val">${esc(acc.details)}</span>`:'<span class="platform-no">Not connected</span>'}</div>`;
+  });
+  if(!platformsHtml)platformsHtml='<div class="empty-text" style="padding:8px 0;font-size:13px;">No bind accounts found</div>';
+  return `<div class="result-panel"><div class="card"><div class="card-header"><span class="card-title">🔗 BIND RESULT</span></div><div class="card-body">
+  <div class="result-section-title">IDENTITY</div>
+  <div class="info-grid" style="margin-bottom:16px;">
+    <div class="info-item"><div class="info-key">ROLE ID</div><div class="info-val highlight">${esc(sv(d.role_id||roleId))}</div></div>
+    <div class="info-item"><div class="info-key">ZONE ID</div><div class="info-val highlight">${esc(sv(d.zone_id||zoneId))}</div></div>
+    <div class="info-item"><div class="info-key">NAME</div><div class="info-val">${esc(sv(d.nickname))}</div></div>
+    <div class="info-item"><div class="info-key">YEAR CREATED</div><div class="info-val">${esc(sv(d.creation_year))}</div></div>
+  </div>
+  <div class="result-section-title">BIND ACCOUNTS</div>
+  <div style="margin-bottom:16px;">${platformsHtml}</div>
+  <div class="result-section-title">DEVICES</div>
+  <div class="device-card"><span class="device-icon">🤖</span><div class="device-info"><div class="device-name">Android</div><div class="device-stats">Total: ${android.total||0} · Active: ${android.active||0} · Inactive: ${android.inactive||0}</div></div></div>
+  <div class="device-card"><span class="device-icon">🍎</span><div class="device-info"><div class="device-name">iOS</div><div class="device-stats">Total: ${ios.total||0} · Active: ${ios.active||0} · Inactive: ${ios.inactive||0}</div></div></div>
+  <div class="info-item" style="margin-top:8px;"><div class="info-key">TOTAL DEVICES</div><div class="info-val highlight">${devices.total_devices||0}</div></div>
+  </div></div></div>`;
+}
+
+// ===== HISTORY =====
+function addHistory(roleId,zoneId,type,ok,data){
+  historyList.unshift({roleId,zoneId,type,ok,data,time:new Date().toLocaleTimeString()});
+  if(historyList.length>20)historyList.pop();
+}
+function renderHistoryItem(h,i,clickTarget){
+  return `<div class="history-item" onclick="${clickTarget}(${i})">
+    <div class="history-type ${h.type}">${h.type==='lookup'?'👤':'🔗'}</div>
+    <div class="history-meta"><div class="history-id">${esc(h.roleId)} · ${esc(h.zoneId)}</div><div class="history-time">${h.type.toUpperCase()} · ${h.time}</div></div>
+    <span class="history-status ${h.ok?'hist-ok':'hist-err'}">${h.ok?'OK':'FAIL'}</span>
+  </div>`;
+}
+function renderHistoryPage(){
+  const el=document.getElementById('historyPageList');
+  if(!historyList.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No history yet</div></div>';return;}
+  el.innerHTML=historyList.map((h,i)=>renderHistoryItem(h,i,'loadHistoryPage')).join('');
+}
+function renderCheckerHistory(){
+  const el=document.getElementById('checkerHistoryList');
+  if(!el)return;
+  if(!historyList.length){el.innerHTML='<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No history yet</div></div>';return;}
+  el.innerHTML=historyList.map((h,i)=>renderHistoryItem(h,i,'loadHistoryChecker')).join('');
+}
+function loadHistoryPage(i){
+  const h=historyList[i]; if(!h||!h.data)return;
+  showPage('checker',document.querySelectorAll('.nav-item')[1]);
+  const r=document.getElementById('resultArea');
+  r.innerHTML=h.type==='lookup'?renderLookupResult(h.data,h.roleId,h.zoneId):renderBindResult(h.data,h.roleId,h.zoneId);
+}
+function loadHistoryChecker(i){loadHistoryPage(i);}
+function clearHistory(){historyList=[];renderHistoryPage();renderCheckerHistory();showToast('History cleared','ok');}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  t.style.borderColor=type==='ok'?'rgba(34,197,94,0.3)':type==='warn'?'rgba(234,179,8,0.3)':'rgba(239,68,68,0.3)';
+  t.style.color=type==='ok'?'var(--green)':type==='warn'?'var(--yellow)':'var(--red)';
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// Enter key
+document.addEventListener('keydown',e=>{
+  const ls=document.getElementById('loginScreen');
+  if(ls&&ls.style.display!=='none'){if(e.key==='Enter'&&document.getElementById('step1').style.display!=='none')sendOTP();return;}
+  if(e.key==='Enter'){
+    if(currentSubTab==='lookup-sub')doLookup();
+    else if(currentSubTab==='bind-sub')doBind();
+  }
+});
+</script>
+</body>
+</html>
